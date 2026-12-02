@@ -1,116 +1,66 @@
 # Campus Placement Management System
 
-A Java-based campus recruitment platform designed to help students discover opportunities, apply for jobs, and track application progress while recruiters manage job postings and candidate applications.
+A Java 17 and Spring Boot REST API for a campus recruitment platform. Candidates can maintain profiles, discover job listings, and submit applications. The current MVP also supports basic job and application workflow management.
 
-> **Project status:** Initial Spring Boot scaffold implemented and verified by a successful GitHub Actions build. The health endpoint and its automated web test are in place. The full recruitment features and database integration remain planned and are not yet implemented.
+> **Project status:** Core MVP implemented for candidate profiles, job listings, and applications. The latest GitHub Actions build and all four automated tests passed. Authentication, recruiter accounts, MySQL deployment configuration, and production hardening are not implemented yet.
 
-## Implemented so far
+## Implemented features
 
-- Java 17 and Spring Boot Maven project.
-- Spring Boot application entry point.
-- Basic API health endpoint: `GET /api/v1/health`.
-- Automated MVC test for the health endpoint.
-- GitHub Actions workflow configured to run Maven verification on pushes and pull requests to `main`.
-- Git ignore rules for build output, IDE files, and local secrets.
+- Java 17, Spring Boot 3.5.0 and Maven.
+- REST API with feature-oriented controller, service, repository and entity layers.
+- Candidate profile create, list, retrieve and update endpoints.
+- Job create, list, retrieve, update and close endpoints.
+- Application submission and application lists by candidate or job.
+- Duplicate candidate/job application prevention.
+- Application status workflow with validated transitions.
+- Request validation and consistent JSON error responses.
+- Spring Data JPA with an H2 in-memory development database.
+- GitHub Actions CI running Maven `clean verify` on pushes and pull requests.
 
-The first GitHub Actions run completed successfully: Maven `clean verify` passed on Java 17.
-
-## Project goals
-
-- Provide separate experiences for students/candidates and recruiters.
-- Centralise job listings and applications.
-- Track application status through a clear recruitment workflow.
-- Apply role-based access control to protected operations.
-- Build a maintainable REST API backed by a relational database.
-- Include automated tests and clear setup instructions as development progresses.
-
-## Technology
+## Technology stack
 
 | Area | Technology |
 |---|---|
 | Language | Java 17 |
 | Backend framework | Spring Boot 3.5.0 |
-| API style | REST |
+| API | Spring Web / REST |
+| Persistence | Spring Data JPA / Hibernate |
+| Development database | H2 in-memory |
 | Build | Maven |
-| Testing | JUnit 5 and Spring Boot Test |
+| Validation | Jakarta Bean Validation |
+| Testing | JUnit 5, Spring Boot Test, MockMvc |
 | CI | GitHub Actions |
-| Planned persistence | Spring Data JPA and MySQL |
-| Planned security | Spring Security and token-based authentication |
 
-## Current API
+MySQL and schema migration tooling are planned for a later persistence milestone. H2 is currently used so the MVP can run without installing a database.
 
-### Health check
+## API overview
 
-```http
-GET /api/v1/health
-```
+Base URL: `http://localhost:8080`
 
-Successful response:
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/health` | Health check |
+| POST | `/api/v1/candidates` | Create candidate |
+| GET | `/api/v1/candidates` | List candidates |
+| GET | `/api/v1/candidates/{id}` | Get candidate |
+| PUT | `/api/v1/candidates/{id}` | Update candidate |
+| POST | `/api/v1/jobs` | Create job |
+| GET | `/api/v1/jobs` | List active jobs |
+| GET | `/api/v1/jobs/{id}` | Get job |
+| PUT | `/api/v1/jobs/{id}` | Update job |
+| PATCH | `/api/v1/jobs/{id}/close` | Close job |
+| POST | `/api/v1/applications` | Apply for job |
+| GET | `/api/v1/applications/candidate/{id}` | List candidate applications |
+| GET | `/api/v1/applications/job/{id}` | List job applicants |
+| PATCH | `/api/v1/applications/{id}/status` | Update application status |
 
-```json
-{
-  "status": "UP"
-}
-```
+See [docs/API.md](docs/API.md) for request examples, response details, workflow transitions and known limitations.
 
-This endpoint confirms that the web application can handle a request. It does not yet check database connectivity or the health of external services.
-
-## Planned core features
-
-### Student / candidate
-- Register and sign in.
-- Create and update a candidate profile.
-- Browse and search job listings.
-- Submit an application with a cover letter.
-- View submitted applications and their statuses.
-- Withdraw an application where the workflow permits it.
-
-### Recruiter
-- Register and sign in with a recruiter role.
-- Create, edit, publish, and close job listings.
-- View applicants for owned job listings.
-- Update application statuses.
-
-### Platform
-- Validate incoming data.
-- Enforce role-based permissions and resource ownership.
-- Return consistent API errors.
-- Prevent duplicate applications to the same job.
-- Record relevant timestamps and status changes.
-
-## Recruitment workflow
-
-Planned application states:
+## Application workflow
 
 `APPLIED → UNDER_REVIEW → SHORTLISTED → HIRED`
 
-An application may instead be marked `REJECTED` or `WITHDRAWN` when the relevant transition is permitted. The final transition rules will be documented and tested during implementation.
-
-## Repository structure
-
-```text
-campus-placement-management/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── DATABASE.md
-│   ├── FEATURES.md
-│   └── ROADMAP.md
-├── src/
-│   ├── main/
-│   │   ├── java/com/dhaman/campusplacement/
-│   │   │   ├── CampusPlacementApplication.java
-│   │   │   └── health/HealthController.java
-│   │   └── resources/application.properties
-│   └── test/
-│       └── java/com/dhaman/campusplacement/health/
-│           └── HealthControllerTest.java
-├── .gitignore
-├── pom.xml
-└── README.md
-```
+Applications may also be rejected or withdrawn where the transition rules allow it. Terminal statuses cannot be moved to another status.
 
 ## Run locally
 
@@ -119,55 +69,80 @@ Prerequisites:
 - Apache Maven 3.9+
 - Git
 
-Clone the repository:
+Clone and enter the repository:
 
 ```bash
 git clone https://github.com/kadaridhaman22/campus-placement-management.git
 cd campus-placement-management
 ```
 
-Run the automated tests:
+Run tests:
 
 ```bash
 mvn clean verify
 ```
 
-Start the application:
+Start the API:
 
 ```bash
 mvn spring-boot:run
 ```
 
-Then request the health endpoint:
+Check the health endpoint:
 
 ```bash
 curl http://localhost:8080/api/v1/health
 ```
 
-The application currently does not require a database. MySQL configuration will be introduced in the persistence milestone. If you are working from a phone, the GitHub Actions workflow can run the build in GitHub's cloud after a push; local Maven commands require a Java/Maven environment.
+The H2 database is in memory and is created automatically by the application. Data is reset when the application stops. No database password or production secret is required for this development setup.
+
+## Repository structure
+
+```text
+src/main/java/com/dhaman/campusplacement/
+├── application/   # Application entity, status, API, service and repository
+├── candidate/     # Candidate entity, DTOs, API, service and repository
+├── common/        # Shared exceptions and API error handling
+├── health/        # Health endpoint
+└── job/           # Job entity, DTOs, API, service and repository
+
+src/test/java/com/dhaman/campusplacement/
+├── PlacementWorkflowIntegrationTest.java
+└── health/HealthControllerTest.java
+```
+
+## Automated verification
+
+The latest successful CI run executed:
+- 3 application workflow integration tests.
+- 1 health endpoint test.
+- Maven `clean verify` on Java 17.
+
+All 4 tests passed with 0 failures and 0 errors.
+
+[View GitHub Actions](https://github.com/kadaridhaman22/campus-placement-management/actions)
+
+## Planned next milestones
+
+- Authentication, password hashing and role-based authorisation.
+- Recruiter accounts and job ownership.
+- MySQL configuration through environment variables.
+- Flyway database migrations.
+- Pagination, filtering and search.
+- Additional security, privacy and integration tests.
+
+## Important security limitations
+
+This is an educational MVP, not a production-ready recruitment platform. The API currently has no login, authentication, role checks or ownership checks. Candidate and job endpoints are publicly accessible. Do not use real personal data or deploy it publicly until these controls and production database configuration are added.
 
 ## Documentation
 
 - [Feature requirements](docs/FEATURES.md)
 - [Architecture overview](docs/ARCHITECTURE.md)
 - [Database design](docs/DATABASE.md)
+- [REST API reference](docs/API.md)
 - [Development roadmap](docs/ROADMAP.md)
-
-## Development principles
-
-1. Implement features in small, reviewable increments.
-2. Keep business rules out of controllers.
-3. Validate all user input on the server.
-4. Enforce authorisation on the server, not only in the user interface.
-5. Hash passwords using a suitable password encoder; never store plaintext passwords.
-6. Keep secrets out of source control.
-7. Add tests for business rules, permissions, and failure cases.
-8. Update documentation to reflect what is actually implemented and tested.
-
-## Project status
-
-Only the scaffold and health-check endpoint are implemented at this stage. Candidate registration, recruiter accounts, job management, applications, database persistence, and authentication are still planned.
 
 ## License
 
-No project-wide license has been selected for this repository yet. The separate reference fork contains third-party MIT-licensed code; its copyright and license notice must be retained if any of that code is reused. This repository's new scaffold has been written separately and does not copy that fork's implementation.
+No project-wide license has been selected for this repository yet. The separate reference fork contains third-party MIT-licensed code; its copyright and license notice must be retained if any of that code is reused. The current implementation in this repository has been written separately.
