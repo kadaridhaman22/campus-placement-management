@@ -115,6 +115,55 @@ class PlacementWorkflowIntegrationTest {
     }
 
     @Test
+    void duplicateCandidateEmailReturnsConflict() throws Exception {
+        String email = "duplicate-" + UUID.randomUUID() + "@example.com";
+        String request = """
+                {"fullName":"Duplicate Candidate","email":"%s","phone":"9000000000","graduationYear":2026}
+                """.formatted(email);
+
+        mockMvc.perform(post("/api/v1/candidates")
+                        .contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/candidates")
+                        .contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void closedJobDoesNotAcceptApplications() throws Exception {
+        String email = "closed-job-" + UUID.randomUUID() + "@example.com";
+        String candidateJson = """
+                {"fullName":"Test Candidate","email":"%s","phone":"9000000000","graduationYear":2026}
+                """.formatted(email);
+        String candidateResponse = mockMvc.perform(post("/api/v1/candidates")
+                        .contentType(MediaType.APPLICATION_JSON).content(candidateJson))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long candidateId = objectMapper.readTree(candidateResponse).get("id").asLong();
+
+        String jobJson = """
+                {"title":"Closed Role","company":"Example Co","location":"Warangal","description":"A role that is now closed."}
+                """;
+        String jobResponse = mockMvc.perform(post("/api/v1/jobs")
+                        .contentType(MediaType.APPLICATION_JSON).content(jobJson))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long jobId = objectMapper.readTree(jobResponse).get("id").asLong();
+
+        mockMvc.perform(patch("/api/v1/jobs/{id}/close", jobId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+
+        String applyJson = """
+                {"candidateId": %d, "jobId": %d}
+                """.formatted(candidateId, jobId);
+        mockMvc.perform(post("/api/v1/applications")
+                        .contentType(MediaType.APPLICATION_JSON).content(applyJson))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void invalidJobRequestReturnsBadRequest() throws Exception {
         mockMvc.perform(post("/api/v1/jobs")
                         .contentType(MediaType.APPLICATION_JSON)
