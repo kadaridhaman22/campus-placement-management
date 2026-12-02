@@ -35,8 +35,9 @@ public class Candidate {
     public String getPhone() { return phone; }
     public Integer getGraduationYear() { return graduationYear; }
 
-    public void update(String fullName, String phone, Integer graduationYear) {
+    public void update(String fullName, String email, String phone, Integer graduationYear) {
         this.fullName = fullName;
+        this.email = email;
         this.phone = phone;
         this.graduationYear = graduationYear;
     }
