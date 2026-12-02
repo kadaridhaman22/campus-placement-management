@@ -34,7 +34,10 @@ public class CandidateService {
 
     public CandidateResponse update(Long id, CandidateRequest request) {
         Candidate candidate = getCandidate(id);
-        candidate.update(request.fullName(), request.phone(), request.graduationYear());
+        if (candidates.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
+            throw new DuplicateResourceException("A candidate with this email already exists");
+        }
+        candidate.update(request.fullName(), request.email(), request.phone(), request.graduationYear());
         return CandidateResponse.from(candidates.save(candidate));
     }
 
