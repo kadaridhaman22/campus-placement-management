@@ -1,7 +1,7 @@
 # Development Roadmap
 
 **Project:** Campus Placement Management System  
-**Status:** Foundation / planning
+**Status:** Initial Spring Boot scaffold implemented; feature development is next.
 
 Work is completed milestone by milestone. Dates are intentionally not promised; progress depends on implementation and verification.
 
@@ -11,18 +11,19 @@ Work is completed milestone by milestone. Dates are intentionally not promised; 
 - [x] Document proposed architecture.
 - [x] Document initial database model.
 - [x] Create an incremental development roadmap.
-- [ ] Add project build configuration.
-- [ ] Add source and test package structure.
-- [ ] Add contribution and ignore rules where appropriate.
+- [x] Add project build configuration.
+- [x] Add source and test package structure.
+- [x] Add ignore rules for generated files, IDE settings, and local secrets.
 
 ## Milestone 1 — Spring Boot application
-- [ ] Create a Java 17 Spring Boot Maven application.
-- [ ] Add the minimum required dependencies.
-- [ ] Add application entry point.
-- [ ] Add environment-based configuration.
-- [ ] Add a basic health endpoint.
-- [ ] Add the first automated test.
-- [ ] Verify the application builds and tests pass.
+- [x] Create a Java 17 Spring Boot Maven application.
+- [x] Add the minimum required dependencies.
+- [x] Add application entry point.
+- [x] Add safe application defaults without committed secrets.
+- [x] Add a basic health endpoint.
+- [x] Add the first automated web test.
+- [x] Add GitHub Actions workflow for Maven verification on pushes and pull requests.
+- [ ] Confirm the first GitHub Actions run passes.
 
 ## Milestone 2 — Persistence foundation
 - [ ] Configure local MySQL connection using environment variables.
@@ -60,7 +61,6 @@ Work is completed milestone by milestone. Dates are intentionally not promised; 
 - [ ] Standardise API error responses.
 - [ ] Add API documentation.
 - [ ] Expand unit and integration test coverage.
-- [ ] Add CI workflow to build and test on pushes and pull requests.
 - [ ] Document local setup and example API requests.
 - [ ] Review security and remove unsafe defaults.
 - [ ] Record verified features and known limitations.
@@ -79,10 +79,10 @@ A feature is complete only when:
 
 | Milestone | Status |
 |---|---|
-| Repository planning documents | In progress |
-| Spring Boot application | Not started |
+| Repository planning documents | Complete |
+| Spring Boot scaffold and health endpoint | Implemented; CI verification pending |
 | Persistence | Not started |
 | Authentication | Not started |
 | Job management | Not started |
 | Applications | Not started |
-| Quality and delivery | Not started |
+| Quality and delivery | In progress |
