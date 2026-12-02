@@ -2,7 +2,18 @@
 
 A Java-based campus recruitment platform designed to help students discover opportunities, apply for jobs, and track application progress while recruiters manage job postings and candidate applications.
 
-> **Project status:** Planning and foundation phase. Features described here are planned unless explicitly marked as implemented. This repository is being developed incrementally, with implementation, testing, and documentation updated as each milestone is completed.
+> **Project status:** Initial Spring Boot scaffold implemented. The health endpoint and its automated web test are in place. The full recruitment features and database integration remain planned and are not yet implemented.
+
+## Implemented so far
+
+- Java 17 and Spring Boot Maven project.
+- Spring Boot application entry point.
+- Basic API health endpoint: `GET /api/v1/health`.
+- Automated MVC test for the health endpoint.
+- GitHub Actions workflow configured to run Maven verification on pushes and pull requests to `main`.
+- Git ignore rules for build output, IDE files, and local secrets.
+
+The CI workflow has been added to the repository. Its first run must complete successfully before the build is described as verified.
 
 ## Project goals
 
@@ -13,21 +24,36 @@ A Java-based campus recruitment platform designed to help students discover oppo
 - Build a maintainable REST API backed by a relational database.
 - Include automated tests and clear setup instructions as development progresses.
 
-## Planned technology stack
+## Technology
 
 | Area | Technology |
 |---|---|
 | Language | Java 17 |
-| Backend framework | Spring Boot |
+| Backend framework | Spring Boot 3.5.0 |
 | API style | REST |
-| Persistence | Spring Data JPA |
-| Database | MySQL |
-| Security | Spring Security and JWT (planned; subject to implementation review) |
 | Build | Maven |
 | Testing | JUnit 5 and Spring Boot Test |
-| API verification | Postman or equivalent |
+| CI | GitHub Actions |
+| Planned persistence | Spring Data JPA and MySQL |
+| Planned security | Spring Security and token-based authentication |
 
-Exact dependency versions and configuration will be recorded in the project build files.
+## Current API
+
+### Health check
+
+```http
+GET /api/v1/health
+```
+
+Successful response:
+
+```json
+{
+  "status": "UP"
+}
+```
+
+This endpoint confirms that the web application can handle a request. It does not yet check database connectivity or the health of external services.
 
 ## Planned core features
 
@@ -62,10 +88,11 @@ An application may instead be marked `REJECTED` or `WITHDRAWN` when the relevant
 
 ## Repository structure
 
-The structure below is the intended layout; it will be created and refined as implementation proceeds.
-
 ```text
 campus-placement-management/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── DATABASE.md
@@ -73,25 +100,51 @@ campus-placement-management/
 │   └── ROADMAP.md
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   └── resources/
+│   │   ├── java/com/dhaman/campusplacement/
+│   │   │   ├── CampusPlacementApplication.java
+│   │   │   └── health/HealthController.java
+│   │   └── resources/application.properties
 │   └── test/
+│       └── java/com/dhaman/campusplacement/health/
+│           └── HealthControllerTest.java
 ├── .gitignore
 ├── pom.xml
 └── README.md
 ```
 
-## Getting started
+## Run locally
 
-The application is not yet ready to run. Setup instructions will be added after the initial Spring Boot application, database configuration, and first test have been implemented and verified.
-
-Planned prerequisites:
+Prerequisites:
 - JDK 17
-- Maven (or the Maven Wrapper)
-- MySQL 8+
+- Apache Maven 3.9+
 - Git
 
-Never commit database passwords, JWT signing keys, API tokens, or other secrets. Local secrets should be supplied through environment variables or an untracked local configuration file.
+Clone the repository:
+
+```bash
+git clone https://github.com/kadaridhaman22/campus-placement-management.git
+cd campus-placement-management
+```
+
+Run the automated tests:
+
+```bash
+mvn clean verify
+```
+
+Start the application:
+
+```bash
+mvn spring-boot:run
+```
+
+Then request the health endpoint:
+
+```bash
+curl http://localhost:8080/api/v1/health
+```
+
+The application currently does not require a database. MySQL configuration will be introduced in the persistence milestone. If you are working from a phone, the GitHub Actions workflow can run the build in GitHub's cloud after a push; local Maven commands require a Java/Maven environment.
 
 ## Documentation
 
@@ -113,8 +166,8 @@ Never commit database passwords, JWT signing keys, API tokens, or other secrets.
 
 ## Project status
 
-This project is in its foundation phase. The documents describe intended requirements and design, not proof that those features are already implemented. Completed functionality will be listed here as it is built and verified.
+Only the scaffold and health-check endpoint are implemented at this stage. Candidate registration, recruiter accounts, job management, applications, database persistence, and authentication are still planned.
 
 ## License
 
-A project license will be selected and added before redistributing this repository's code. Third-party reference material, if used, will retain its required attribution and license notices.
+No project-wide license has been selected for this repository yet. The separate reference fork contains third-party MIT-licensed code; its copyright and license notice must be retained if any of that code is reused. This repository's new scaffold has been written separately and does not copy that fork's implementation.
