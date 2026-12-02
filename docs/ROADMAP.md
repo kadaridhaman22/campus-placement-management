@@ -23,7 +23,7 @@ Work is completed milestone by milestone. Dates are intentionally not promised; 
 - [x] Add a basic health endpoint.
 - [x] Add the first automated web test.
 - [x] Add GitHub Actions workflow for Maven verification on pushes and pull requests.
-- [ ] Confirm the first GitHub Actions run passes.
+- [x] Confirm the first GitHub Actions run passes (Maven `clean verify` succeeded on Java 17).
 
 ## Milestone 2 — Persistence foundation
 - [ ] Configure local MySQL connection using environment variables.
@@ -80,7 +80,7 @@ A feature is complete only when:
 | Milestone | Status |
 |---|---|
 | Repository planning documents | Complete |
-| Spring Boot scaffold and health endpoint | Implemented; CI verification pending |
+| Spring Boot scaffold and health endpoint | Implemented; first CI run passed |
 | Persistence | Not started |
 | Authentication | Not started |
 | Job management | Not started |
