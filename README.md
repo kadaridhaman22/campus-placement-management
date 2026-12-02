@@ -54,7 +54,7 @@ Base URL: `http://localhost:8080`
 | GET | `/api/v1/applications/job/{id}` | List job applicants |
 | PATCH | `/api/v1/applications/{id}/status` | Update application status |
 
-See [docs/API.md](docs/API.md) for request examples, response details, workflow transitions and known limitations.
+See [docs/API.md](docs/API.md) for request examples, response details, workflow transitions and known limitations. A ready-to-import [Postman collection](postman/Campus-Placement-Management.postman_collection.json) is also included.
 
 ## Application workflow
 
@@ -114,11 +114,11 @@ src/test/java/com/dhaman/campusplacement/
 ## Automated verification
 
 The latest successful CI run executed:
-- 3 application workflow integration tests.
+- 5 application workflow integration tests.
 - 1 health endpoint test.
 - Maven `clean verify` on Java 17.
 
-All 4 tests passed with 0 failures and 0 errors.
+All 6 tests passed with 0 failures and 0 errors.
 
 [View GitHub Actions](https://github.com/kadaridhaman22/campus-placement-management/actions)
 
