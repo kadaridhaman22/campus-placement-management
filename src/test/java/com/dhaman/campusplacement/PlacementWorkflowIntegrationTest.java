@@ -100,6 +100,11 @@ class PlacementWorkflowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("HIRED"));
 
+        mockMvc.perform(patch("/api/v1/applications/{id}/status", applicationId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"REJECTED\"}"))
+                .andExpect(status().isConflict());
+
         mockMvc.perform(get("/api/v1/applications/candidate/{id}", candidateId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
