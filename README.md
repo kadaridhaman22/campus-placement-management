@@ -2,7 +2,7 @@
 
 A Java 17 and Spring Boot REST API for a campus recruitment platform. Candidates can maintain profiles, discover job listings, and submit applications. The current MVP also supports basic job and application workflow management.
 
-> **Project status:** Core MVP implemented for candidate profiles, job listings, and applications. The latest GitHub Actions build and all four automated tests passed. Authentication, recruiter accounts, MySQL deployment configuration, and production hardening are not implemented yet.
+> **Project status:** Core MVP implemented for candidate profiles, job listings, and applications. The latest GitHub Actions build and all six automated tests passed. Authentication, recruiter accounts, MySQL deployment configuration, and production hardening are not implemented yet.
 
 ## Implemented features
 
