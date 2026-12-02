@@ -2,7 +2,7 @@
 
 A Java-based campus recruitment platform designed to help students discover opportunities, apply for jobs, and track application progress while recruiters manage job postings and candidate applications.
 
-> **Project status:** Initial Spring Boot scaffold implemented. The health endpoint and its automated web test are in place. The full recruitment features and database integration remain planned and are not yet implemented.
+> **Project status:** Initial Spring Boot scaffold implemented and verified by a successful GitHub Actions build. The health endpoint and its automated web test are in place. The full recruitment features and database integration remain planned and are not yet implemented.
 
 ## Implemented so far
 
@@ -13,7 +13,7 @@ A Java-based campus recruitment platform designed to help students discover oppo
 - GitHub Actions workflow configured to run Maven verification on pushes and pull requests to `main`.
 - Git ignore rules for build output, IDE files, and local secrets.
 
-The CI workflow has been added to the repository. Its first run must complete successfully before the build is described as verified.
+The first GitHub Actions run completed successfully: Maven `clean verify` passed on Java 17.
 
 ## Project goals
 
