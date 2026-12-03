@@ -171,7 +171,7 @@ export default function App() {
     setRecommendations([]);
     setForm(emptyForm);
     setActiveTab('overview');
-    setMessage('Demo profile cleared from this browser.');
+    setMessage('Demo profile disconnected from this browser. The backend record remains in the demo database.');
   };
 
   const breakdown = useMemo(() => score?.breakdown ? [
@@ -246,7 +246,7 @@ export default function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card"><div className="help-icon"><Lightbulb size={17} /></div><b>Small steps add up.</b><p>Keep your profile fresh as you learn and build.</p></div>
-          <button className="nav-item logout-btn" onClick={logout}><LogOut size={17} /> Clear demo profile</button>
+          <button className="nav-item logout-btn" onClick={logout}><LogOut size={17} /> Forget this browser</button>
           <div className="sidebar-user"><div className="avatar">{(candidate?.fullName || 'S').slice(0, 1).toUpperCase()}</div><div><b>{candidate?.fullName || 'Student'}</b><small>Student workspace</small></div><ChevronRight size={16} /></div>
         </div>
       </aside>
