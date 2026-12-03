@@ -80,7 +80,6 @@ docker compose -f docker-compose.production.yml up --build
 | `POST` | `/api/v1/career/profiles/{candidateId}/resume` | Upload and parse resume |
 | `DELETE` | `/api/v1/career/profiles/{candidateId}/resume` | Delete stored resume data |
 | `GET` | `/api/v1/career/profiles/{candidateId}/analysis` | Keyword-based resume analysis |
-| `GET` | `/api/v1/career/profiles/{candidateId}/analysis/ai` | Gemini resume analysis (with fallback) |
 | `GET` | `/api/v1/career/profiles/{candidateId}/score` | Get readiness score breakdown |
 | `GET` | `/api/v1/career/recommendations/{candidateId}` | Get ranked job matches |
 
