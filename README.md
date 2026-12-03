@@ -2,7 +2,7 @@
 
 A campus recruitment platform for **SR University**, starting with a Java 17 and Spring Boot REST API. The portal is intended to support student placement profiles, recruiter job listings, applications and placement workflows.
 
-> **Current implementation status:** This repository currently contains a working backend MVP for candidate profiles, jobs and applications. The existing six automated tests passed in the latest recorded CI run, and the API has also been started and manually smoke-tested locally. Authentication, recruiter accounts, persistent MySQL configuration and the web frontend are not implemented yet.
+> **Current implementation status:** The repository contains a backend MVP for candidate profiles, jobs and applications. Core API integration tests and the health test are present. The development branch now runs its own GitHub Actions verification workflow. Authentication, recruiter accounts, MySQL persistence and the web frontend are not implemented yet.
 
 ## Product direction
 
@@ -24,7 +24,20 @@ These are target capabilities, not claims that every role or screen is already i
 - Application status workflow with validated transitions.
 - Request validation and structured JSON error responses.
 - Spring Data JPA with an H2 in-memory development database.
-- GitHub Actions CI running Maven `clean verify`.
+- Optional, clearly labelled fictional demo vacancies for local demonstrations.
+- GitHub Actions CI running Maven `clean verify` on the main and SRU development branches.
+
+## Demo data notice
+
+When `app.demo-data.enabled=true`, the application inserts three **fictional demonstration opportunities** only when the jobs table is empty. They are not real vacancies, employers, salary offers or SR University placement announcements. The descriptions and salary ranges are explicitly illustrative.
+
+Disable this feature in any non-demo environment with:
+
+```properties
+app.demo-data.enabled=false
+```
+
+Never present demo vacancies as genuine employer opportunities.
 
 ## Planned technology stack
 
@@ -35,11 +48,11 @@ These are target capabilities, not claims that every role or screen is already i
 | Persistence | Spring Data JPA | MVP implemented with H2 |
 | Production database | MySQL | Planned |
 | Schema migrations | Flyway | Planned |
-| Authentication | Spring Security | Planned |
+| Authentication | Spring Security / verified identity provider | Planned |
 | Frontend | React, TypeScript | Planned |
 | UI styling | Responsive component-based design | Planned |
 | Testing | JUnit 5, Spring Boot Test, MockMvc | Backend tests implemented |
-| CI | GitHub Actions | Configured |
+| CI | GitHub Actions | Configured for main and development branch |
 
 ## Current API overview
 
@@ -109,10 +122,11 @@ The current development profile uses an H2 in-memory database. Data resets when 
 ```text
 src/main/java/com/dhaman/campusplacement/
 ├── application/   # Application entity, status, API, service and repository
-├── candidate/     # Candidate entity, DTOs, API, service and repository
+├── candidate/     # Candidate profile CRUD API and persistence
 ├── common/        # Shared exceptions and API error handling
+├── config/        # Local demo data configuration
 ├── health/        # Health endpoint
-└── job/           # Job entity, DTOs, API, service and repository
+└── job/           # Job API and persistence
 ```
 
 ## Development roadmap

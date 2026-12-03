@@ -1,9 +1,9 @@
 # Development Roadmap
 
-**Project:** Campus Placement Management System  
-**Status:** Core learning MVP implemented; security and production persistence are next.
+**Project:** SR University Placement Portal  
+**Status:** Backend MVP implemented; authentication, production persistence and frontend remain outstanding.
 
-Work is completed milestone by milestone. Dates are intentionally not promised; progress depends on implementation and verification.
+Work is completed milestone by milestone. A feature is marked complete only after implementation and relevant verification.
 
 ## Milestone 0 — Repository foundation
 - [x] Establish project overview and scope.
@@ -19,7 +19,8 @@ Work is completed milestone by milestone. Dates are intentionally not promised; 
 - [x] Add application entry point and safe defaults.
 - [x] Add a basic health endpoint and automated test.
 - [x] Add GitHub Actions workflow for Maven verification.
-- [x] Confirm CI passes on Java 17.
+- [x] Configure CI to run on pushes to main and the SRU development branch, and on pull requests to main.
+- [ ] Verify the latest development-branch workflow run.
 
 ## Milestone 2 — Persistence and domain model
 - [x] Add Spring Data JPA.
@@ -28,6 +29,7 @@ Work is completed milestone by milestone. Dates are intentionally not promised; 
 - [x] Implement repositories and relationships.
 - [x] Add unique email and candidate/job application constraints.
 - [x] Test persistence through API integration tests.
+- [x] Add optional, clearly labelled fictional demo opportunities and a focused seed-data test.
 - [ ] Configure MySQL using environment variables.
 - [ ] Add Flyway schema migrations and production database profile.
 
@@ -50,18 +52,26 @@ Work is completed milestone by milestone. Dates are intentionally not promised; 
 - [ ] Add cover letter and CV/document support.
 
 ## Milestone 5 — Authentication and authorisation
-- [ ] Implement candidate and recruiter registration.
-- [ ] Hash passwords securely.
-- [ ] Implement login and token-based authentication.
-- [ ] Enforce candidate and recruiter roles.
-- [ ] Enforce resource ownership on profile, job and application routes.
+- [ ] Implement verified identity sign-in (Google and mobile OTP provider integration).
+- [ ] Link multiple verified sign-in methods to one identity-provider account.
+- [ ] Verify student registration against a placement-office-approved SRU student registry.
+- [ ] Provision recruiter and placement-officer roles through controlled approval, never public self-selection.
+- [ ] Enforce role and resource ownership on profile, job and application routes.
 - [ ] Test unauthenticated, forbidden and authorised requests.
 
-## Milestone 6 — Quality and delivery
+## Milestone 6 — Frontend and user experience
+- [ ] Build a responsive React + TypeScript application.
+- [ ] Build student dashboard, profile, opportunities and application tracking.
+- [ ] Build recruiter dashboard, job publishing and applicant review.
+- [ ] Build placement-office dashboard, student registry, approvals and reports.
+- [ ] Add accessible loading, empty, validation and error states.
+
+## Milestone 7 — Quality and delivery
 - [x] Standardise validation, not-found, duplicate and workflow error responses.
 - [x] Add REST API documentation.
 - [x] Add integration tests for the core candidate-to-hire workflow.
-- [x] Run automated build and tests through GitHub Actions.
+- [x] Configure GitHub Actions for the development branch and main.
+- [ ] Verify the current development-branch CI run.
 - [ ] Add API pagination and broader edge-case coverage.
 - [ ] Review security, privacy and production configuration.
 - [ ] Add deployment instructions and operational health checks.
@@ -76,15 +86,16 @@ A feature is complete only when:
 5. No credentials or secrets are committed.
 6. The feature status is accurately reflected in the README.
 
-## Development log
+## Current progress snapshot
 
 | Area | Status |
 |---|---|
 | Repository foundation | Complete |
-| Spring Boot application and CI | Complete |
-| Candidate profiles | Implemented; CI passed |
-| Job management | Core operations implemented; CI passed |
-| Applications | Core workflow implemented; CI passed |
-| Authentication and authorisation | Not started |
-| MySQL and migrations | Not started |
-| Production hardening | Not started |
+| Spring Boot API and core domain | Implemented |
+| Candidate, job and application APIs | Implemented |
+| Demo vacancy seed data | Implemented; focused test added |
+| Development-branch CI trigger | Configured; run pending |
+| Authentication and role enforcement | Not implemented |
+| MySQL and Flyway | Not implemented |
+| React frontend and dashboards | Not implemented |
+| Production deployment and hardening | Not implemented |

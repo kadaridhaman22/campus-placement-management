@@ -2,7 +2,7 @@ name: Java CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "feature/sru-placement-portal" ]
   pull_request:
     branches: [ "main" ]
 
