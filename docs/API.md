@@ -33,7 +33,6 @@ Create a candidate first, then create or update their career profile.
 - `POST /api/v1/career/profiles/{candidateId}/resume` — Upload a PDF, DOCX, or DOC file (max 5 MB) using `multipart/form-data` with field `file`.
 - `DELETE /api/v1/career/profiles/{candidateId}/resume` — Delete extracted resume text and metadata (`204 No Content`).
 - `GET /api/v1/career/profiles/{candidateId}/analysis` — Run keyword and section detection on the uploaded resume.
-- `GET /api/v1/career/profiles/{candidateId}/analysis/ai` — Run Gemini resume analysis using `GEMINI_API_KEY` on the backend (falls back to keyword analysis if no key is set).
 - `GET /api/v1/career/profiles/{candidateId}/score` — Calculate the 100-point readiness score and breakdown.
 - `GET /api/v1/career/recommendations/{candidateId}` — Rank active jobs by skill overlap.
 
