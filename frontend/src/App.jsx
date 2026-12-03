@@ -38,6 +38,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [aiAnalysing, setAiAnalysing] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -158,6 +159,24 @@ export default function App() {
       setError(err.message);
     } finally {
       setUploading(false);
+    }
+  };
+
+  const runAiAnalysis = async () => {
+    if (!candidateId) return;
+    setAiAnalysing(true);
+    setError('');
+    setMessage('');
+    try {
+      const result = await request(`/api/v1/career/profiles/${candidateId}/analysis/ai`);
+      setResumeAnalysis(result);
+      setMessage(result.analysisMethod?.includes('Gemini')
+        ? 'Gemini AI resume analysis completed.'
+        : 'Gemini is not active, so CareerFlow returned its deterministic analysis.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAiAnalysing(false);
     }
   };
 
@@ -357,7 +376,7 @@ export default function App() {
                     <b>{uploading ? 'Analysing your resume…' : 'Click to choose a file'}</b>
                     <span>PDF, DOCX or DOC · Maximum 5 MB</span>
                   </label>
-                  <div className="upload-security"><ShieldCheck size={16} /><span>Only the extracted text is stored by this demo backend. Avoid uploading sensitive personal documents.</span></div>
+                  <div className="upload-security"><ShieldCheck size={16} /><span>Extracted text is stored by this demo backend. If Gemini is enabled, resume text is sent to Google for AI analysis. Use synthetic demo data only.</span></div>
                 </div>
                 <div className="panel extraction-panel">
                   <div className="panel-heading"><div><h3>What we look for</h3><p>Readable sections that help us understand your experience</p></div><Sparkles size={18} className="accent-icon" /></div>
@@ -365,9 +384,9 @@ export default function App() {
                   <div className="extraction-note"><b>You're in control.</b><p>Resume extraction can make mistakes. Review your profile and correct anything that isn't accurate before relying on the score.</p></div>
                 </div>
               </div>
-              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{careerProfile.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span><button className="secondary-btn" type="button" onClick={deleteResume} disabled={uploading}><Trash2 size={14} /> Delete resume data</button></div>}
+              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{careerProfile.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span><button className="secondary-btn" type="button" onClick={runAiAnalysis} disabled={uploading || aiAnalysing}>{aiAnalysing ? <LoaderCircle size={14} className="spin" /> : <Sparkles size={14} />} {aiAnalysing ? 'Analysing with AI…' : 'Run AI analysis'}</button><button className="secondary-btn" type="button" onClick={deleteResume} disabled={uploading || aiAnalysing}><Trash2 size={14} /> Delete resume data</button></div>}
               {resumeAnalysis && <div className="panel analysis-results">
-                <div className="panel-heading"><div><h3>What we found in your resume</h3><p>{resumeAnalysis.extractedWordCount} words · {resumeAnalysis.analysisMethod}</p></div><span className="status-chip">FIRST-PASS ANALYSIS</span></div>
+                <div className="panel-heading"><div><h3>What we found in your resume</h3><p>{resumeAnalysis.extractedWordCount} words · {resumeAnalysis.analysisMethod}</p></div><span className="status-chip">{resumeAnalysis.analysisMethod?.includes('Gemini') ? 'GEMINI AI ANALYSIS' : 'RULE-BASED ANALYSIS'}</span></div>
                 <div className="analysis-columns">
                   <div><b className="analysis-label">Detected skills</b><div className="analysis-pills">{resumeAnalysis.detectedSkills.map(skill => <span className="skill-pill matched" key={skill}>{skill}</span>)}{!resumeAnalysis.detectedSkills.length && <small>No catalogue skills detected yet.</small>}</div></div>
                   <div><b className="analysis-label">Sections found</b><div className="analysis-pills">{resumeAnalysis.detectedSections.map(section => <span className="skill-pill matched" key={section}>{section}</span>)}</div></div>
