@@ -50,7 +50,7 @@
 ## Milestone 5 — Security and data handling
 - [ ] Implement authentication and secure student sessions.
 - [ ] Enforce ownership on student profile and resume endpoints.
-- [ ] Add resume deletion and retention controls.
+- [x] Add a student-facing resume deletion endpoint and UI action (retention policy still needs production design).
 - [ ] Move to persistent database configuration and Flyway migrations.
 - [ ] Add rate limiting, secure file handling and production CORS configuration.
 - [ ] Add privacy and deployment documentation.
@@ -75,4 +75,4 @@ A feature is complete only when:
 
 ## Current verification
 
-GitHub Actions runs Maven `clean verify` on Java 17 and a Node.js 20 Vite production build. The latest successful verification covers the backend career APIs, readiness scoring, recommendation matching, resume analysis and frontend build. New commits continue to trigger CI.
+GitHub Actions runs Maven `clean verify` on Java 17 and a Node.js 20 Vite production build. The existing successful run covers the career APIs, readiness scoring, recommendation matching, resume analysis and frontend build. The latest resume-deletion changes have triggered fresh CI runs; see the pull request checks for their final status.
