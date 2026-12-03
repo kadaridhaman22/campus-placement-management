@@ -66,6 +66,14 @@ public class CareerProfile {
         this.resumeUploadedAt = LocalDateTime.now();
     }
 
+    public void clearResume() {
+        this.resumeFileName = null;
+        this.resumeContentType = null;
+        this.resumeSizeBytes = null;
+        this.resumeText = null;
+        this.resumeUploadedAt = null;
+    }
+
     public Long getId() { return id; }
     public Long getCandidateId() { return candidateId; }
     public String getSkills() { return skills; }
