@@ -2,8 +2,6 @@ package com.dhaman.campusplacement.career;
 
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class CareerProfileResumeLifecycleTest {
@@ -27,6 +25,6 @@ class CareerProfileResumeLifecycleTest {
         assertNull(profile.getResumeUploadedAt());
         assertEquals(42L, profile.getCandidateId());
         assertEquals("Java, SQL", profile.getSkills());
-        assertEquals(8.1, profile.getCgpa());
+        assertEquals(8.1, profile.getCgpa(), 0.001);
     }
 }
