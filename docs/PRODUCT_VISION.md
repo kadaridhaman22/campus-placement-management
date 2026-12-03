@@ -13,7 +13,7 @@ Build a professional full-stack application that demonstrates practical AI-assis
 ## Primary user journey
 
 1. A student creates or completes a profile with academic details, skills, projects, experience, certifications, and career preferences.
-2. The student uploads a resume.
+2. The student uploads a resume in PDF or Microsoft Word format (`.docx`; legacy `.doc` support subject to reliable parser support).
 3. The system extracts relevant information from the resume and presents the extracted profile for review and correction.
 4. CareerFlow calculates a transparent profile/readiness score using the rubric below.
 5. CareerFlow compares the student's profile with available sample job and placement opportunities.
@@ -47,13 +47,13 @@ The application is student-centred. It does not require separate recruiter or pl
 2. Show why a score or recommendation was produced; avoid unexplained AI scores.
 3. Let students review and correct extracted resume information.
 4. Distinguish deterministic scoring/matching from generative AI suggestions.
-5. Validate and protect uploaded files; use synthetic demonstration data only.
+5. Validate file type and size, protect uploaded files, and use synthetic demonstration data only.
 6. Keep APIs documented, tests automated, and local setup reproducible.
 
 ## Planned capability areas
 
 - Student profile and academic information
-- Resume upload, text extraction, and structured skill/experience parsing
+- PDF and Word resume upload, text extraction, and structured skill/experience parsing
 - Transparent employability/readiness scoring
 - Job and placement opportunity catalogue
 - Resume-to-job matching and ranked recommendations
@@ -68,4 +68,4 @@ Work is developed on `feature/pro-platform-upgrade` and reviewed before merging 
 
 ## Open product decisions
 
-Resume file formats, AI provider/approach, job dataset strategy, and preferred visual direction will be confirmed with the project owner before implementation.
+AI provider/approach, job dataset strategy, and preferred visual direction will be confirmed with the project owner before implementation.
