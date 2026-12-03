@@ -69,7 +69,7 @@ public class JobRecommendationService {
                 ? "This listing needs clearer skill requirements before a reliable match can be calculated."
                 : matched.isEmpty()
                     ? "No listed skills currently match the requirements detected in this job description."
-                    : "Matched " + matched.size() + " of " + required.size() + " detected job skills. Review the gaps before applying.";
+                    : "Matched " + matched.size() + " of " + required.size() + " required skills.";
 
         return new JobRecommendationResponse(candidateId, job.getId(), job.getTitle(), job.getCompany(),
                 job.getLocation(), score, List.copyOf(matched), List.copyOf(missing), explanation);

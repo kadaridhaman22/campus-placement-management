@@ -1,81 +1,16 @@
-# Database Design
+# Database Notes
 
-**Status:** Candidate, job, application and career profile data are implemented with JPA. Local development uses in-memory H2; Docker Compose uses file-backed H2. MySQL/PostgreSQL production configuration and versioned migrations remain planned.
+## Tables
 
-## 1. Implemented entities
+The schema uses four tables managed by JPA (and Flyway `V1__initial_schema.sql` in the `prod` profile):
 
-### candidates
+1. **`candidates`** — `id`, `full_name`, `email` (unique), `phone`, `graduation_year`
+2. **`career_profiles`** — `id`, `candidate_id` (unique FK to `candidates`), `skills`, `career_interests`, `cgpa`, `project_count`, `experience_months`, `certification_count`, `resume_file_name`, `resume_content_type`, `resume_size_bytes`, `resume_text` (`TEXT`), `resume_uploaded_at`
+3. **`jobs`** — `id`, `title`, `company`, `location`, `description`, `salary_range`, `active`, `created_at`
+4. **`job_applications`** — `id`, `candidate_id`, `job_id`, `status`, `applied_at` (unique constraint on `(candidate_id, job_id)`)
 
-| Column | Java field | Notes |
-|---|---|---|
-| id | id | Generated primary key |
-| full_name | fullName | Required, max 120 characters |
-| email | email | Required, unique, max 180 characters |
-| phone | phone | Optional, max 30 characters |
-| graduation_year | graduationYear | Optional |
+## Database Profiles
 
-### jobs
-
-| Column | Java field | Notes |
-|---|---|---|
-| id | id | Generated primary key |
-| title | title | Required, max 120 characters |
-| company | company | Required, max 120 characters |
-| location | location | Required, max 120 characters |
-| description | description | Required, max 4000 characters |
-| salary_range | salaryRange | Optional, max 100 characters |
-| active | active | Defaults to true |
-| created_at | createdAt | Set when the record is created |
-
-### job_applications
-
-| Column | Java field | Notes |
-|---|---|---|
-| id | id | Generated primary key |
-| candidate_id | candidate | Required many-to-one relation to candidates |
-| job_id | job | Required many-to-one relation to jobs |
-| status | status | Enum stored as text; defaults to APPLIED |
-| applied_at | appliedAt | Set when the record is created |
-
-## 2. Relationships
-
-```text
-candidates (1) -------- (many) job_applications
-jobs       (1) -------- (many) job_applications
-```
-
-- One candidate can submit applications to multiple jobs.
-- One job can receive applications from multiple candidates.
-- Each application belongs to exactly one candidate and one job.
-
-## 3. Implemented integrity rules
-
-- Candidate email is unique.
-- A candidate can apply to a given job only once; a composite unique constraint protects the pair.
-- Applications require an existing candidate and an existing job.
-- New applications are accepted only while a job is active.
-- Application status changes are checked by the service layer.
-
-## 4. Current database configuration
-
-The default local application profile uses an H2 in-memory database:
-
-- Database URL: `jdbc:h2:mem:placementdb`
-- Hibernate schema mode: `create-drop`
-- Tables are generated from JPA entities when the application starts.
-- Data is lost when the application stops.
-
-The Docker Compose demo overrides the datasource to a file-backed H2 database stored in the `careerflow-data` named volume. This survives container restarts but is still a demo setup, not a production database.
-
-H2 is used for quick local development and automated tests. It is not the intended production database.
-
-## 5. Planned production model
-
-The next persistence phase will:
-- Configure MySQL through environment variables.
-- Add Flyway versioned migrations.
-- Introduce user accounts and candidate/recruiter roles.
-- Add recruiter ownership to job listings.
-- Add audit timestamps and indexes based on actual query patterns.
-
-The earlier logical design for users, recruiter profiles and candidate profiles will be revisited before authentication is implemented. The current simplified candidate entity is not yet an authenticated user account.
+- **Default (local dev):** In-memory H2 (`jdbc:h2:mem:placementdb`) with `ddl-auto=create-drop`.
+- **Docker Compose (`docker-compose.yml`):** File-backed H2 stored in the `careerflow-data` volume.
+- **PostgreSQL (`prod` profile / `docker-compose.production.yml`):** PostgreSQL 16 with Flyway migrations (`src/main/resources/db/migration/V1__initial_schema.sql`) and `ddl-auto=validate`.

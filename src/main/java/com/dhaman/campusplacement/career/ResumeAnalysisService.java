@@ -53,8 +53,8 @@ public class ResumeAnalysisService {
 
         int words = text.trim().split("\\s+").length;
         return new ResumeAnalysisResponse(candidateId, profile.getResumeFileName(), words, skills,
-                sections, suggestions, "Text extraction + deterministic skill/section detection",
-                "First-pass analysis only. Review every detected item; this is not a generative AI assessment or a hiring decision.");
+                sections, suggestions, "Keyword and section matching",
+                "Basic keyword-based analysis. Check the detected skills and update your profile if anything was missed.");
     }
 
     private boolean containsPhrase(String text, String phrase) {

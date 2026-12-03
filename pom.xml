@@ -15,7 +15,7 @@
     <artifactId>careerflow</artifactId>
     <version>0.2.0-SNAPSHOT</version>
     <name>CareerFlow</name>
-    <description>AI-assisted resume analysis and career recommendation platform</description>
+    <description>Student career profile, resume parser, and job matching web app</description>
 
     <properties>
         <java.version>17</java.version>

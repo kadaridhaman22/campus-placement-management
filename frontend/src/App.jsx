@@ -178,8 +178,8 @@ export default function App() {
       const result = await request(`/api/v1/career/profiles/${candidateId}/analysis/ai`);
       setResumeAnalysis(result);
       setMessage(result.analysisMethod?.includes('Gemini')
-        ? 'Gemini AI resume analysis completed.'
-        : 'Gemini is not active, so CareerFlow returned its deterministic analysis.');
+        ? 'Gemini AI analysis completed.'
+        : 'Gemini API key is not configured — showing keyword-based analysis instead.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -213,7 +213,7 @@ export default function App() {
     setRecommendations([]);
     setForm(emptyForm);
     setActiveTab('overview');
-    setMessage('Demo profile disconnected from this browser. The backend record remains in the demo database.');
+    setMessage('Signed out from this browser. Your saved profile is still in the database.');
   };
 
   const breakdown = useMemo(() => score?.breakdown ? [
@@ -238,19 +238,19 @@ export default function App() {
         <div className="welcome-brand"><span className="brand-mark"><Sparkles size={19} /></span> careerflow</div>
         <section className="welcome-grid">
           <div className="welcome-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" /> YOUR CAREER, WITH CLARITY</div>
-            <h1>Your next move<br /><span>starts with you.</span></h1>
-            <p>Build your student profile, add your resume and discover opportunities that fit the skills you already have — and the ones you're ready to grow.</p>
+            <div className="eyebrow"><span className="eyebrow-dot" /> STUDENT CAREER TRACKER</div>
+            <h1>Track your skills<br /><span>and placement readiness.</span></h1>
+            <p>Create your student profile, upload your resume, and see which job openings match your skills.</p>
             <div className="welcome-points">
-              <div><span className="point-icon"><Target size={17} /></span><span><b>Know your strengths</b><small>A transparent readiness score, not a mystery number.</small></span></div>
-              <div><span className="point-icon"><FileText size={17} /></span><span><b>Make your resume count</b><small>Extract your experience and make your profile clearer.</small></span></div>
-              <div><span className="point-icon"><BriefcaseBusiness size={17} /></span><span><b>Find roles worth exploring</b><small>See matches, skill gaps and practical next steps.</small></span></div>
+              <div><span className="point-icon"><Target size={17} /></span><span><b>Profile readiness score</b><small>See a clear 100-point breakdown across skills, academics, projects, and experience.</small></span></div>
+              <div><span className="point-icon"><FileText size={17} /></span><span><b>Resume text extraction</b><small>Upload a PDF or Word resume to detect skills and missing sections.</small></span></div>
+              <div><span className="point-icon"><BriefcaseBusiness size={17} /></span><span><b>Skill-based job matching</b><small>Compare your profile with sample roles and spot skills to learn next.</small></span></div>
             </div>
           </div>
           <form className="onboarding-card" onSubmit={saveStudent}>
             <div className="card-step">01 <span> / PROFILE SETUP</span></div>
-            <h2>Let's get to know you.</h2>
-            <p className="form-intro">Start with your details. You can refine everything later.</p>
+            <h2>Create your profile</h2>
+            <p className="form-intro">Fill in your details below. You can update them anytime.</p>
             <div className="form-grid">
               <label className="field full"><span>Full name</span><input required name="fullName" value={form.fullName} onChange={updateField} placeholder="e.g. Alex Morgan" /></label>
               <label className="field full"><span>Email address</span><input required type="email" name="email" value={form.email} onChange={updateField} placeholder="you@example.com" /></label>
@@ -267,10 +267,10 @@ export default function App() {
             </div>
             {error && <div className="alert error">{error}</div>}
             <button className="primary-btn full-btn" disabled={loading}>{loading ? <LoaderCircle className="spin" size={17} /> : 'Create my CareerFlow profile'} <ArrowUpRight size={17} /></button>
-            <p className="privacy-note"><ShieldCheck size={14} /> Portfolio demo profile stored in this browser's session and local database.</p>
+            <p className="privacy-note"><ShieldCheck size={14} /> Profile data is saved to the backend database and linked in this browser.</p>
           </form>
         </section>
-        <footer className="welcome-footer"><span>© 2026 CareerFlow</span><span>Built to make career decisions clearer.</span></footer>
+        <footer className="welcome-footer"><span>© 2026 CareerFlow</span><span>Student Career &amp; Placement Tracker</span></footer>
       </main>
     );
   }
@@ -287,8 +287,8 @@ export default function App() {
           })}
         </nav>
         <div className="sidebar-bottom">
-          <div className="help-card"><div className="help-icon"><Lightbulb size={17} /></div><b>Small steps add up.</b><p>Keep your profile fresh as you learn and build.</p></div>
-          <button className="nav-item logout-btn" onClick={logout}><LogOut size={17} /> Forget this browser</button>
+          <div className="help-card"><div className="help-icon"><Lightbulb size={17} /></div><b>Keep updating</b><p>Add new skills and projects as you learn and build.</p></div>
+          <button className="nav-item logout-btn" onClick={logout}><LogOut size={17} /> Switch profile</button>
           <div className="sidebar-user"><div className="avatar">{(candidate?.fullName || 'S').slice(0, 1).toUpperCase()}</div><div><b>{candidate?.fullName || 'Student'}</b><small>Student workspace</small></div><ChevronRight size={16} /></div>
         </div>
       </aside>
@@ -297,7 +297,7 @@ export default function App() {
         <header className="topbar">
           <button className="mobile-menu" onClick={() => setMobileMenu(!mobileMenu)}><Menu size={20} /></button>
           <div className="breadcrumb">Workspace <ChevronRight size={14} /> <b>{navItems.find(n => n.id === activeTab)?.label}</b></div>
-          <div className="topbar-right"><span className="demo-pill"><span /> DEMO WORKSPACE</span><button className="icon-btn" title="Help"><CircleHelp size={18} /></button><div className="avatar small">{(candidate?.fullName || 'S').slice(0, 1).toUpperCase()}</div></div>
+          <div className="topbar-right"><span className="demo-pill"><span /> STUDENT WORKSPACE</span><button className="icon-btn" title="Help"><CircleHelp size={18} /></button><div className="avatar small">{(candidate?.fullName || 'S').slice(0, 1).toUpperCase()}</div></div>
         </header>
 
         <div className="page-content">
@@ -307,15 +307,15 @@ export default function App() {
 
           {activeTab === 'overview' && (
             <>
-              <div className="page-heading"><div><div className="eyebrow">YOUR CAREER SNAPSHOT</div><h1>Good to see you, {candidate?.fullName?.split(' ')[0] || 'there'}.</h1><p>Here's where you stand today. Your next opportunity starts with a clear picture.</p></div><button className="outline-btn" onClick={() => setActiveTab('profile')}><UserRound size={16} /> Edit profile</button></div>
+              <div className="page-heading"><div><div className="eyebrow">OVERVIEW</div><h1>Welcome, {candidate?.fullName?.split(' ')[0] || 'Student'}.</h1><p>Here is a summary of your profile readiness, resume status, and job matches.</p></div><button className="outline-btn" onClick={() => setActiveTab('profile')}><UserRound size={16} /> Edit profile</button></div>
               <section className="overview-grid">
                 <div className="readiness-card">
                   <div className="card-topline"><span>PROFILE READINESS</span><span className="live-dot">● LIVE</span></div>
                   <div className="readiness-main">
                     <div className="score-ring" style={{ '--score': `${score?.totalScore || 0}%` }}><div><strong>{Math.round(score?.totalScore || 0)}</strong><small>/ 100</small></div></div>
-                    <div className="readiness-copy"><span className="status-chip">{scoreLabel(score?.totalScore || 0)}</span><h2>{score?.interpretation || 'Complete your profile'}</h2><p>Your score reflects the evidence in your profile. It is a guide to help you improve, not a hiring prediction.</p></div>
+                    <div className="readiness-copy"><span className="status-chip">{scoreLabel(score?.totalScore || 0)}</span><h2>{score?.interpretation || 'Complete your profile'}</h2><p>Calculated from your skills, CGPA, projects, experience, resume sections, and certifications.</p></div>
                   </div>
-                  <div className="score-foot"><span><ShieldCheck size={15} /> Transparent scoring rubric</span><button onClick={() => setActiveTab('profile')}>Improve score <ArrowUpRight size={14} /></button></div>
+                  <div className="score-foot"><span><ShieldCheck size={15} /> 100-point rubric</span><button onClick={() => setActiveTab('profile')}>Improve score <ArrowUpRight size={14} /></button></div>
                 </div>
                 <div className="resume-card">
                   <div className="resume-card-icon"><FileText size={20} /></div>
@@ -371,29 +371,29 @@ export default function App() {
 
           {activeTab === 'resume' && (
             <section className="form-page">
-              <div className="page-heading"><div><div className="eyebrow">RESUME INTELLIGENCE</div><h1>Resume analysis</h1><p>Upload your latest resume. CareerFlow extracts readable text to help build your profile and match relevant roles.</p></div></div>
+              <div className="page-heading"><div><div className="eyebrow">RESUME PARSER</div><h1>Resume analysis</h1><p>Upload your resume in PDF or Word format to extract your skills and sections.</p></div></div>
               <div className="resume-layout">
                 <div className="panel upload-panel">
                   <div className="upload-illustration"><FileText size={28} /></div>
                   <h2>{score?.breakdown?.resume > 0 ? 'Update your resume' : 'Upload your resume'}</h2>
-                  <p>Choose a clear, text-based document. Scanned image-only PDFs are not supported yet.</p>
+                  <p>Upload a text-based PDF, DOCX, or DOC file (scanned image PDFs are not supported).</p>
                   <label className="drop-zone">
                     <input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={event => uploadResume(event.target.files?.[0])} disabled={uploading} />
                     {uploading ? <LoaderCircle size={25} className="spin" /> : <UploadCloud size={26} />}
                     <b>{uploading ? 'Analysing your resume…' : 'Click to choose a file'}</b>
                     <span>PDF, DOCX or DOC · Maximum 5 MB</span>
                   </label>
-                  <div className="upload-security"><ShieldCheck size={16} /><span>Extracted text is stored by this demo backend. If Gemini is enabled, resume text is sent to Google for AI analysis. Use synthetic demo data only.</span></div>
+                  <div className="upload-security"><ShieldCheck size={16} /><span>Extracted text is stored in the backend database. If Gemini is configured, clicking Run AI analysis sends the text to Gemini.</span></div>
                 </div>
                 <div className="panel extraction-panel">
-                  <div className="panel-heading"><div><h3>What we look for</h3><p>Readable sections that help us understand your experience</p></div><Sparkles size={18} className="accent-icon" /></div>
+                  <div className="panel-heading"><div><h3>Sections checked</h3><p>Key resume sections used for scoring and skill matching</p></div><Sparkles size={18} className="accent-icon" /></div>
                   {['Education & academic background', 'Technical and soft skills', 'Projects & practical work', 'Internships & experience', 'Certifications'].map((item, i) => <div className="extract-item" key={item}><span className="extract-check"><Check size={13} /></span>{item}</div>)}
-                  <div className="extraction-note"><b>You're in control.</b><p>Resume extraction can make mistakes. Review your profile and correct anything that isn't accurate before relying on the score.</p></div>
+                  <div className="extraction-note"><b>Review extracted results</b><p>Check the detected skills and update your profile if anything was missed.</p></div>
                 </div>
               </div>
               {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{careerProfile.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span><button className="secondary-btn" type="button" onClick={runAiAnalysis} disabled={uploading || aiAnalysing}>{aiAnalysing ? <LoaderCircle size={14} className="spin" /> : <Sparkles size={14} />} {aiAnalysing ? 'Analysing with AI…' : 'Run AI analysis'}</button><button className="secondary-btn" type="button" onClick={deleteResume} disabled={uploading || aiAnalysing}><Trash2 size={14} /> Delete resume data</button></div>}
               {resumeAnalysis && <div className="panel analysis-results">
-                <div className="panel-heading"><div><h3>What we found in your resume</h3><p>{resumeAnalysis.extractedWordCount} words · {resumeAnalysis.analysisMethod}</p></div><span className="status-chip">{resumeAnalysis.analysisMethod?.includes('Gemini') ? 'GEMINI AI ANALYSIS' : 'RULE-BASED ANALYSIS'}</span></div>
+                <div className="panel-heading"><div><h3>Resume breakdown</h3><p>{resumeAnalysis.extractedWordCount} words · {resumeAnalysis.analysisMethod}</p></div><span className="status-chip">{resumeAnalysis.analysisMethod?.includes('Gemini') ? 'GEMINI ANALYSIS' : 'KEYWORD ANALYSIS'}</span></div>
                 <div className="analysis-columns">
                   <div><b className="analysis-label">Detected skills</b><div className="analysis-pills">{resumeAnalysis.detectedSkills.map(skill => <span className="skill-pill matched" key={skill}>{skill}</span>)}{!resumeAnalysis.detectedSkills.length && <small>No catalogue skills detected yet.</small>}</div></div>
                   <div><b className="analysis-label">Sections found</b><div className="analysis-pills">{resumeAnalysis.detectedSections.map(section => <span className="skill-pill matched" key={section}>{section}</span>)}</div></div>
@@ -406,13 +406,13 @@ export default function App() {
 
           {activeTab === 'opportunities' && (
             <section className="form-page">
-              <div className="page-heading"><div><div className="eyebrow">YOUR NEXT OPPORTUNITY</div><h1>Job matches</h1><p>Explore sample roles ranked by how closely their detected skills overlap with your profile.</p></div><div className="match-total"><b>{recommendations.length}</b><span>active roles</span></div></div>
-              <div className="match-explainer"><Sparkles size={17} /><span><b>How matching works</b> — match scores show skill overlap with each job description. They are guidance, not a guarantee of selection.</span></div>
+              <div className="page-heading"><div><div className="eyebrow">JOB RECOMMENDATIONS</div><h1>Job matches</h1><p>Sample roles sorted by how many required skills match your profile.</p></div><div className="match-total"><b>{recommendations.length}</b><span>active roles</span></div></div>
+              <div className="match-explainer"><Sparkles size={17} /><span><b>How matching works</b> — match percentages are calculated from the overlap between job requirements and your profile/resume skills.</span></div>
               <div className="jobs-list">{recommendations.map(job => <JobCard key={job.jobId} job={job} />)}</div>
               {!recommendations.length && <div className="panel empty-state">No active sample roles found. Add jobs to the backend catalogue to see recommendations.</div>}
             </section>
           )}
-          <footer className="page-footer"><span>CareerFlow © 2026</span><span>Profile readiness is guidance, not a hiring decision.</span></footer>
+          <footer className="page-footer"><span>CareerFlow © 2026</span><span>Built with Spring Boot &amp; React</span></footer>
         </div>
       </main>
     </div>

@@ -177,7 +177,7 @@ public class GeminiResumeAnalysisService {
         return new ResumeAnalysisResponse(candidateId, profile.getResumeFileName(),
                 resumeText.trim().split("\\s+").length, skills, sections, suggestions,
                 "Google Gemini (" + model + ")",
-                "AI-assisted analysis based on extracted resume text. Review every detected item and suggestion; do not treat this as a hiring decision.");
+                "Generated with Gemini based on your extracted resume text.");
     }
 
     private ResumeAnalysisResponse fallbackResponse(ResumeAnalysisResponse fallback, String reason) {
