@@ -1,9 +1,6 @@
-# REST API Reference
+# CareerFlow API Reference
 
-**Base URL:** `http://localhost:8080`  
-**API prefix:** `/api/v1`
-
-The endpoints below are implemented in the current development MVP. There is no authentication or role-based authorisation yet. Do not deploy this API publicly with real candidate data until access control, privacy controls, and production database configuration are implemented.
+This document describes the current REST API. Unless stated otherwise, request and response bodies use JSON.
 
 ## Health
 
@@ -11,57 +8,11 @@ The endpoints below are implemented in the current development MVP. There is no 
 
 `GET /api/v1/health`
 
-Example response:
+Returns `{"status":"UP"}` when the application is running.
 
-```json
-{"status":"UP"}
-```
+## Candidate and student identity
 
-## Jobs
-
-### Create a job
-
-`POST /api/v1/jobs`
-
-Request:
-
-```json
-{
-  "title": "Junior Java Developer",
-  "company": "Example Technologies",
-  "location": "Hyderabad",
-  "description": "Entry-level Java backend role.",
-  "salaryRange": "3-5 LPA"
-}
-```
-
-Returns `201 Created` and the created job.
-
-### List jobs
-
-`GET /api/v1/jobs`
-
-By default, only active jobs are returned. Use `?activeOnly=false` to include closed jobs.
-
-### Get a job
-
-`GET /api/v1/jobs/{jobId}`
-
-### Update a job
-
-`PUT /api/v1/jobs/{jobId}`
-
-Uses the same JSON request body as job creation.
-
-### Close a job
-
-`PATCH /api/v1/jobs/{jobId}/close`
-
-Closing a job makes it inactive and prevents new applications. Existing applications remain stored.
-
-## Candidates
-
-### Create a candidate profile
+### Create a candidate
 
 `POST /api/v1/candidates`
 
@@ -92,7 +43,9 @@ Email addresses must be unique. Returns `201 Created`.
 
 Uses the same request fields as candidate creation. The email must remain unique.
 
-## Applications
+## Jobs and legacy application workflow
+
+The repository retains its original job catalogue and application workflow as supporting demonstration APIs. The primary CareerFlow student experience uses the career profile and recommendation endpoints below.
 
 ### Apply for a job
 
@@ -134,7 +87,6 @@ Allowed transitions:
 - `SHORTLISTED` → `HIRED` or `REJECTED`
 - `HIRED`, `REJECTED`, and `WITHDRAWN` are terminal states.
 
-
 ## CareerFlow student profile and recommendations
 
 The career endpoints use the existing candidate record as the student identity. Create a candidate first, then create or update their career profile.
@@ -175,6 +127,11 @@ Supported formats: PDF, DOCX and legacy DOC. Maximum upload size: 5 MB. CareerFl
 
 The upload response includes the extracted word count and detected section names. Students should review and correct their profile details; extraction is not guaranteed to be perfect.
 
+### Delete an uploaded resume
+
+`DELETE /api/v1/career/profiles/{candidateId}/resume`
+
+Returns `204 No Content`. Clears the stored resume filename, content type, size, extracted text and upload timestamp while retaining the student's career profile. Repeating the request is safe and also returns `204 No Content`.
 
 ### Analyse an uploaded resume
 
@@ -211,6 +168,7 @@ Returns active jobs ranked by overlap between detected job-description skills an
 |---|---|
 | 200 | Request completed |
 | 201 | Resource created |
+| 204 | Resume data deleted |
 | 400 | Request validation failed |
 | 404 | Requested resource does not exist |
 | 409 | Duplicate resource or invalid workflow transition |
@@ -220,8 +178,10 @@ Validation errors include a `fieldErrors` object identifying invalid request fie
 ## Current limitations
 
 - Authentication and role-based permissions are not implemented.
-- Candidate and recruiter ownership is not enforced.
+- Candidate and recruiter ownership is not enforced; this is a portfolio simulation only.
 - H2 in-memory database is used for development; its data resets when the application stops.
 - MySQL and versioned schema migrations are not configured yet.
-- Pagination and advanced search are not implemented. CareerFlow supports PDF/DOCX/DOC text extraction but does not yet provide OCR for scanned resumes.
-- These endpoints are a learning/MVP implementation, not a production-ready recruitment service.
+- Pagination and advanced search are not implemented.
+- OCR for scanned resumes is not implemented.
+- Resume analysis and job matching are deterministic catalogue/keyword-based features; a generative AI provider is not yet connected.
+- These endpoints are a learning/portfolio implementation, not a production-ready recruitment service.
