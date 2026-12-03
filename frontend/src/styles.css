@@ -305,3 +305,37 @@ button:disabled { cursor: not-allowed; opacity: .65; }
 @media (max-width: 600px) {
   .analysis-columns { grid-template-columns: 1fr; }
 }
+
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #f0dada;
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: #fffafa;
+  color: #a34b55;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.secondary-btn:hover:not(:disabled) {
+  background: #fff0f1;
+  border-color: #e8bfc3;
+}
+.secondary-btn:focus-visible {
+  outline: 3px solid #a34b5533;
+  outline-offset: 2px;
+}
+.uploaded-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.uploaded-file > div { min-width: 0; flex: 1; }
+@media (max-width: 600px) {
+  .uploaded-file { flex-wrap: wrap; }
+  .uploaded-file .secondary-btn { margin-left: auto; }
+}
