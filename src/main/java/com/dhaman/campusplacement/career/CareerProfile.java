@@ -35,7 +35,8 @@ public class CareerProfile {
     private String resumeContentType;
     private Long resumeSizeBytes;
 
-    @Lob
+    // PostgreSQL stores this as TEXT; avoid @Lob's PostgreSQL OID mapping.
+    @Column(columnDefinition = "TEXT")
     private String resumeText;
 
     private LocalDateTime resumeUploadedAt;

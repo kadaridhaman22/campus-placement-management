@@ -1,99 +1,86 @@
 # CareerFlow Architecture
 
-**Status:** The portfolio implementation contains a React/Vite student workspace and a Spring Boot REST backend. Resume extraction, deterministic analysis, optional Gemini-assisted analysis with deterministic fallback, readiness scoring and keyword-based job matching are implemented. Production identity/security remains future work.
+**Purpose:** A student career-guidance portfolio application that demonstrates REST API design, document processing, scoring, matching, persistence and a modern web interface without unnecessary enterprise complexity.
 
 ## 1. High-level architecture
 
 ```text
-React + Vite student workspace
-          |
-          | HTTP / JSON + multipart upload
-          v
+React 18 + Vite
+      |
+      | HTTP / JSON + multipart upload
+      v
 Spring Boot REST API
-          |
-          +--> Candidate profile module
-          |
-          +--> Career profile module
-          |       |
-          |       +--> Apache Tika document text extraction
-          |       +--> Deterministic resume analysis
-          |       +--> Optional Gemini analysis service (backend API key)
-          |       |       +--> Google Gemini generateContent API
-          |       |       +--> Deterministic fallback if disabled/unavailable
-          |       +--> Readiness scoring
-          |       +--> Job recommendation engine
-          |
-          +--> Job catalogue / synthetic demo data
-          |
-          v
+      |
+      +--> Candidate and career-profile modules
+      |
+      +--> Resume extraction (Apache Tika)
+      |       +--> Deterministic skill/section analysis
+      |       +--> Optional Gemini analysis (backend key only)
+      |               +--> Deterministic fallback
+      |
+      +--> Readiness scoring service (transparent 100-point rubric)
+      |
+      +--> Job recommendation service (deterministic skill overlap)
+      |
+      v
 Spring Data JPA
-          |
-          v
-H2 development database (in-memory locally; file-backed in Docker Compose)
+      |
+      +--> H2 (local development/demo)
+      |
+      +--> PostgreSQL (prod profile) + Flyway migrations
 ```
 
-## 2. Package organisation
+## 2. Main request flow
+
+1. A student enters profile details in the React application.
+2. React sends JSON to the Spring Boot API.
+3. The controller validates the request DTO.
+4. The service applies business rules and calls a JPA repository.
+5. The repository stores or retrieves data from the configured database.
+6. The controller returns a response DTO; the browser updates the dashboard.
+
+Resume processing follows the same flow, except the browser sends multipart form data. Apache Tika extracts readable text, which is stored with resume metadata. The original file bytes are not persisted.
+
+## 3. Scoring and recommendations
+
+The readiness score and job match percentage are different measurements.
+
+- **Readiness score:** profile evidence and completeness across skills (25), academics (20), projects (20), experience (15), resume quality (10) and certifications (10).
+- **Job match:** percentage of the job's detected skills that overlap with the student's skills and resume evidence.
+
+The recommendation engine is deterministic and keyword-based. It returns matched skills and skill gaps so a student can understand the result. Gemini is optional and enhances resume analysis only; it does not decide the readiness score or rank jobs.
+
+## 4. Persistence
+
+- Local development uses H2 in-memory storage; records reset when the backend stops.
+- The standard Docker Compose demo uses file-backed H2 for convenient local demonstrations.
+- The separate production profile uses PostgreSQL, credentials from environment variables, Flyway SQL migrations and Hibernate `ddl-auto=validate`.
+- The PostgreSQL profile is configuration, not a deployed service. The Compose stack still needs a real local smoke test before claiming production readiness.
+
+The resume text property is explicitly mapped to PostgreSQL `TEXT`, matching the Flyway schema and avoiding a large-object/OID mapping mismatch.
+
+## 5. Package organisation
 
 ```text
 com.dhaman.campusplacement/
-├── application/  # Existing application workflow
-├── candidate/    # Student identity and basic details
-├── career/       # Career profile, resume extraction, scoring, analysis and matching
-├── common/       # Shared API exceptions and error responses
-├── config/       # Local frontend CORS configuration
+├── application/  # Job application workflow and status transitions
+├── candidate/    # Student identity and basic profile details
+├── career/       # Career profile, resume extraction, scoring and matching
+├── common/       # Shared API errors and exceptions
+├── config/       # Web configuration
 ├── health/       # Health endpoint
-└── job/          # Job catalogue and job APIs
-
-frontend/
-├── index.html
-└── src/           # React application and responsive styles
+└── job/          # Job catalogue
 ```
 
-## 3. Resume and scoring lifecycle
+## 6. Security boundary
 
-1. A student creates a candidate record and career profile.
-2. The browser sends a PDF, DOCX or DOC file as multipart form data.
-3. The API validates the file extension, detected media type and 5 MB size limit.
-4. Apache Tika extracts readable text. The original file bytes are not persisted in this milestone.
-5. The extracted text is stored with resume metadata in the career profile.
-6. A first-pass analyser identifies terms from a curated skill catalogue and detects common resume sections.
-7. The readiness service calculates a transparent 100-point score using skills, academics, projects, experience, resume completeness and certifications.
-8. The optional AI endpoint sends a bounded excerpt of extracted resume text to Gemini when configured. It returns evidence-grounded skills, sections and suggestions; if disabled or unavailable, the deterministic analysis is returned.
-9. The recommendation service compares detected skills in active job descriptions with student profile and resume evidence, then returns ranked roles and skill gaps.
-
-The baseline analyser and matcher are deterministic. Gemini optionally enhances resume analysis only; job matching remains deterministic and explainable. Students must review extracted details; neither the score nor match percentage is a hiring decision.
-
-## 4. Request lifecycle
-
-1. Spring MVC maps an HTTP request to a controller endpoint.
-2. Jakarta Bean Validation checks request DTO fields.
-3. The service layer enforces business rules and orchestrates analysis.
-4. Spring Data JPA repositories read or write entities.
-5. Controllers return response DTOs and appropriate HTTP status codes.
-
-## 5. Current limitations and safety
-
-- No authentication, login, password storage or student ownership checks.
-- Resume text is stored in the H2 development database. If Gemini is enabled, a bounded excerpt is also transmitted to Google for processing; use synthetic demo data only.
-- No OCR for scanned/image-only PDFs.
-- The skill catalogue and matching logic are first-pass heuristics, not semantic AI matching.
-- Local H2 is in-memory; Docker Compose uses file-backed H2. Persistent production MySQL/PostgreSQL and Flyway migrations are not configured.
-- Local CORS currently allows the Vite development origin only.
-- The application is a portfolio simulation, not a production recruitment service.
-
-## 6. Error handling
-
-The shared REST exception handler returns structured JSON for:
-- Missing resources (404).
-- Duplicate resources and invalid workflow states (409).
-- Invalid file content and request validation failures (400).
-
-Unexpected internal errors are left to Spring's default error handling. Production hardening should include sanitised logging and avoid exposing internal exception details.
+Authentication and ownership enforcement are not implemented yet. Candidate IDs are currently identifiers, not proof of identity. The API must not be exposed publicly or used with real student resumes until authenticated sessions, ownership checks, role restrictions, production CORS and a data-retention policy are implemented.
 
 ## 7. Testing and CI
 
-GitHub Actions runs:
+GitHub Actions currently runs:
 - Java 17 Maven `clean verify`.
-- Node.js 20 frontend dependency installation and Vite production build.
+- Node.js 20 frontend production build.
+- Backend and frontend Docker image builds.
 
-Tests cover the existing placement workflow, candidate validation, career profile API, readiness score rubric and job skill-overlap matching. New features should include focused tests before being considered complete.
+The current automated tests cover the existing API/business logic, resume validation and extraction, readiness scoring, and deterministic skill matching. Remaining verification includes PostgreSQL startup/migration against a real database, browser end-to-end flows, accessibility checks and the final security review.
