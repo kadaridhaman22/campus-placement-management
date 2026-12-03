@@ -131,7 +131,7 @@ Implemented:
 - Transparent readiness scoring and score breakdown.
 - Keyword-based job matching with matched skills, skill gaps and explanations.
 - Resume data deletion endpoint that retains the student career profile.
-- Automated backend tests and frontend production build in GitHub Actions.
+- Automated backend tests, frontend production build and backend/frontend Docker image builds in GitHub Actions.
 
 Not yet implemented:
 - Richer semantic parsing and evaluation against a curated resume dataset.
