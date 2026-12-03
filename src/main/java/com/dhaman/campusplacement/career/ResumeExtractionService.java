@@ -32,12 +32,13 @@ public class ResumeExtractionService {
             throw new IllegalArgumentException("Unsupported file extension. Upload PDF, DOCX or DOC.");
         }
 
-        try {
-            String detectedType = tika.detect(file.getInputStream(), fileName);
+        try (var detectionStream = file.getInputStream();
+             var parsingStream = file.getInputStream()) {
+            String detectedType = tika.detect(detectionStream, fileName);
             if (!SUPPORTED_TYPES.contains(detectedType)) {
                 throw new IllegalArgumentException("The uploaded file content is not a supported PDF or Word document.");
             }
-            String text = tika.parseToString(file.getInputStream());
+            String text = tika.parseToString(parsingStream);
             if (text == null || text.isBlank()) {
                 throw new IllegalArgumentException("No readable text was found. Scanned PDFs may need OCR before they can be analysed.");
             }
