@@ -63,7 +63,9 @@ The default local application profile uses an H2 in-memory database:
 - Database URL: `jdbc:h2:mem:placementdb`
 - Hibernate schema mode: `create-drop`
 - Tables are generated from JPA entities when the application starts.
-- Data is lost when the application stops.\n\nThe Docker Compose demo overrides the datasource to a file-backed H2 database stored in the `careerflow-data` named volume. This survives container restarts but is still a demo setup, not a production database.
+- Data is lost when the application stops.
+
+The Docker Compose demo overrides the datasource to a file-backed H2 database stored in the `careerflow-data` named volume. This survives container restarts but is still a demo setup, not a production database.
 
 H2 is used for quick local development and automated tests. It is not the intended production database.
 
