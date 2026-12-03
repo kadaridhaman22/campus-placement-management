@@ -61,6 +61,13 @@ public class CareerProfileService {
                 "Resume text extracted. Review your profile details before relying on the readiness score.");
     }
 
+    @Transactional
+    public void deleteResume(Long candidateId) {
+        CareerProfile profile = findProfile(candidateId);
+        profile.clearResume();
+        profileRepository.save(profile);
+    }
+
     @Transactional(readOnly = true)
     public ReadinessScoreResponse getReadinessScore(Long candidateId) {
         return scoringService.calculate(findProfile(candidateId));
