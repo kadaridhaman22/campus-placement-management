@@ -75,4 +75,4 @@ A feature is complete only when:
 
 ## Current verification
 
-GitHub Actions runs Maven `clean verify` on Java 17 and a Node.js 20 Vite production build. The existing successful run covers the career APIs, readiness scoring, recommendation matching, resume analysis and frontend build. The latest changes trigger fresh CI runs; verify the branch checks before treating this milestone as complete. Gemini integration is tested in fallback mode without a live API key; a live provider smoke test still requires a privately configured key.
+GitHub Actions runs Maven `clean verify` on Java 17, a Node.js 20 Vite production build, and Docker builds for both application images. The existing successful run covers the career APIs, readiness scoring, recommendation matching, resume analysis and frontend build. The latest changes trigger fresh CI runs; verify the branch checks before treating this milestone as complete. Gemini integration is tested in fallback mode without a live API key; a live provider smoke test still requires a privately configured key.
