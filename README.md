@@ -2,7 +2,7 @@
 
 A campus recruitment platform for **SR University**, starting with a Java 17 and Spring Boot REST API. The portal is intended to support student placement profiles, recruiter job listings, applications and placement workflows.
 
-> **Current implementation status:** The repository contains a backend MVP for candidate profiles, jobs and applications. Core API integration tests and the health test are present. The development branch now runs its own GitHub Actions verification workflow. Authentication, recruiter accounts, MySQL persistence and the web frontend are not implemented yet.
+> **Current implementation status:** The repository contains a backend MVP for candidate profiles, jobs and applications. H2 remains the default local/test database. An opt-in MySQL profile and the first Flyway schema migration are now included. Authentication, recruiter accounts and the web frontend are not implemented yet.
 
 ## Product direction
 
@@ -27,6 +27,27 @@ These are target capabilities, not claims that every role or screen is already i
 - Optional, clearly labelled fictional demo vacancies for local demonstrations.
 - GitHub Actions CI running Maven `clean verify` on the main and SRU development branches.
 
+## MySQL profile and migrations
+
+MySQL is supported as an opt-in deployment profile. The default H2 configuration remains unchanged for local development and CI.
+
+1. Create a MySQL database (or allow the configured URL to create it).
+2. Set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` as environment variables.
+3. Activate the profile with `SPRING_PROFILES_ACTIVE=mysql`.
+4. Start the application with `mvn spring-boot:run`.
+
+The MySQL profile enables Flyway and runs versioned scripts from `src/main/resources/db/migration`. Hibernate uses `validate` rather than creating or altering production tables. The first migration creates the existing candidates, jobs and job_applications schema. Credentials must never be committed to the repository.
+
+Example (Linux/macOS shell):
+
+```bash
+export SPRING_PROFILES_ACTIVE=mysql
+export DB_URL='jdbc:mysql://localhost:3306/sru_placement?createDatabaseIfNotExist=true&serverTimezone=UTC'
+export DB_USERNAME='your_mysql_user'
+export DB_PASSWORD='your_password'
+mvn spring-boot:run
+```
+
 ## Demo data notice
 
 When `app.demo-data.enabled=true`, the application inserts three **fictional demonstration opportunities** only when the jobs table is empty. They are not real vacancies, employers, salary offers or SR University placement announcements. The descriptions and salary ranges are explicitly illustrative.
@@ -37,7 +58,7 @@ Disable this feature in any non-demo environment with:
 app.demo-data.enabled=false
 ```
 
-Never present demo vacancies as genuine employer opportunities.
+The MySQL profile disables demo data by default.
 
 ## Planned technology stack
 
@@ -45,12 +66,12 @@ Never present demo vacancies as genuine employer opportunities.
 |---|---|---|
 | Backend | Java 17, Spring Boot | MVP implemented |
 | API | Spring Web / REST | MVP implemented |
-| Persistence | Spring Data JPA | MVP implemented with H2 |
-| Production database | MySQL | Planned |
-| Schema migrations | Flyway | Planned |
+| Persistence | Spring Data JPA | Implemented |
+| Local/test database | H2 | Implemented |
+| Production database | MySQL | Profile configured; requires deployment DB |
+| Schema migrations | Flyway | Initial schema migration added |
 | Authentication | Spring Security / verified identity provider | Planned |
 | Frontend | React, TypeScript | Planned |
-| UI styling | Responsive component-based design | Planned |
 | Testing | JUnit 5, Spring Boot Test, MockMvc | Backend tests implemented |
 | CI | GitHub Actions | Configured for main and development branch |
 
@@ -115,7 +136,7 @@ Check the health endpoint:
 curl http://localhost:8080/api/v1/health
 ```
 
-The current development profile uses an H2 in-memory database. Data resets when the application stops.
+The default development profile uses an H2 in-memory database. Data resets when the application stops.
 
 ## Repository structure
 
@@ -127,17 +148,20 @@ src/main/java/com/dhaman/campusplacement/
 ├── config/        # Local demo data configuration
 ├── health/        # Health endpoint
 └── job/           # Job API and persistence
+
+src/main/resources/
+├── application.properties
+├── application-mysql.properties
+└── db/migration/  # Versioned Flyway schema migrations
 ```
 
 ## Development roadmap
 
-1. Review and harden the existing backend and its tests.
-2. Add authentication, password hashing and role-based access for students, recruiters and placement administrators.
-3. Add recruiter profiles, job ownership and student profile extensions.
-4. Configure MySQL using environment variables and add Flyway migrations.
-5. Add pagination, filtering, search and reporting endpoints.
-6. Build the responsive React + TypeScript portal with role-specific dashboards.
-7. Add end-to-end tests, deployment configuration and operational documentation.
+1. Add authentication, account linking and role-based access for students, recruiters and placement administrators.
+2. Add recruiter profiles, job ownership and student profile extensions.
+3. Harden APIs with pagination, filtering, validation and audit history.
+4. Build the responsive React + TypeScript portal with role-specific dashboards.
+5. Add end-to-end tests, deployment configuration and operational documentation.
 
 ## Security and data notice
 
