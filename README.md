@@ -118,6 +118,7 @@ Authentication and ownership checks are not implemented yet. Resume text is stor
 ## Documentation
 
 - [Product vision](docs/PRODUCT_VISION.md)
+- [Readiness scoring rubric](docs/SCORING_RUBRIC.md)
 - [API reference](docs/API.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database design](docs/DATABASE.md)
