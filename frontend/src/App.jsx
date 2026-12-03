@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight, Bell, BriefcaseBusiness, Check, ChevronRight, CircleHelp,
   FileText, GraduationCap, LayoutDashboard, Lightbulb, LoaderCircle, LogOut,
-  Menu, Search, ShieldCheck, Sparkles, Target, Trash2, UploadCloud, UserRound, X
+  Menu, Search, ShieldCheck, Target, Trash2, UploadCloud, UserRound, X
 } from 'lucide-react';
 
-const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
+const API = import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '');
 const emptyForm = {
   fullName: '', email: '', phone: '', graduationYear: new Date().getFullYear() + 1,
   skills: '', careerInterests: '', cgpa: '', projectCount: 0,
@@ -45,7 +45,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [aiAnalysing, setAiAnalysing] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -169,24 +168,6 @@ export default function App() {
     }
   };
 
-  const runAiAnalysis = async () => {
-    if (!candidateId) return;
-    setAiAnalysing(true);
-    setError('');
-    setMessage('');
-    try {
-      const result = await request(`/api/v1/career/profiles/${candidateId}/analysis/ai`);
-      setResumeAnalysis(result);
-      setMessage(result.analysisMethod?.includes('Gemini')
-        ? 'Gemini AI analysis completed.'
-        : 'Gemini API key is not configured — showing keyword-based analysis instead.');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setAiAnalysing(false);
-    }
-  };
-
   const deleteResume = async () => {
     if (!candidateId) return;
     setUploading(true);
@@ -235,7 +216,7 @@ export default function App() {
   if (!candidateId) {
     return (
       <main className="welcome-shell">
-        <div className="welcome-brand"><span className="brand-mark"><Sparkles size={19} /></span> careerflow</div>
+        <div className="welcome-brand"><span className="brand-mark"><BriefcaseBusiness size={19} /></span> careerflow</div>
         <section className="welcome-grid">
           <div className="welcome-copy">
             <div className="eyebrow"><span className="eyebrow-dot" /> STUDENT CAREER TRACKER</div>
@@ -278,7 +259,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
-        <div className="sidebar-brand"><span className="brand-mark"><Sparkles size={18} /></span> careerflow</div>
+        <div className="sidebar-brand"><span className="brand-mark"><BriefcaseBusiness size={18} /></span> careerflow</div>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="side-nav">
           {navItems.map(item => {
@@ -331,7 +312,7 @@ export default function App() {
                   </div>
                 </div>
                 <div className="panel next-steps">
-                  <div className="panel-heading"><div><h3>Recommended next steps</h3><p>Focus on what moves you forward</p></div><span className="sparkle-soft"><Sparkles size={17} /></span></div>
+                  <div className="panel-heading"><div><h3>Recommended next steps</h3><p>Focus on what moves you forward</p></div><Target size={17} className="accent-icon" /></div>
                   {(score?.recommendations || ['Complete your profile to see personalised next steps.']).slice(0, 4).map((item, index) => <div className="next-step" key={item}><span className="step-number">0{index + 1}</span><p>{item}</p></div>)}
                   <button className="text-link" onClick={() => setActiveTab('profile')}>Review my profile <ArrowUpRight size={14} /></button>
                 </div>
@@ -380,20 +361,20 @@ export default function App() {
                   <label className="drop-zone">
                     <input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={event => uploadResume(event.target.files?.[0])} disabled={uploading} />
                     {uploading ? <LoaderCircle size={25} className="spin" /> : <UploadCloud size={26} />}
-                    <b>{uploading ? 'Analysing your resume…' : 'Click to choose a file'}</b>
+                    <b>{uploading ? 'Extracting resume text…' : 'Click to choose a file'}</b>
                     <span>PDF, DOCX or DOC · Maximum 5 MB</span>
                   </label>
-                  <div className="upload-security"><ShieldCheck size={16} /><span>Extracted text is stored in the backend database. If Gemini is configured, clicking Run AI analysis sends the text to Gemini.</span></div>
+                  <div className="upload-security"><ShieldCheck size={16} /><span>Extracted text is stored in the backend database and checked against a fixed skill list and standard resume section headings.</span></div>
                 </div>
                 <div className="panel extraction-panel">
-                  <div className="panel-heading"><div><h3>Sections checked</h3><p>Key resume sections used for scoring and skill matching</p></div><Sparkles size={18} className="accent-icon" /></div>
+                  <div className="panel-heading"><div><h3>Sections checked</h3><p>Key resume sections used for scoring and skill matching</p></div><FileText size={18} className="accent-icon" /></div>
                   {['Education & academic background', 'Technical and soft skills', 'Projects & practical work', 'Internships & experience', 'Certifications'].map((item, i) => <div className="extract-item" key={item}><span className="extract-check"><Check size={13} /></span>{item}</div>)}
                   <div className="extraction-note"><b>Review extracted results</b><p>Check the detected skills and update your profile if anything was missed.</p></div>
                 </div>
               </div>
-              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{careerProfile.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span><button className="secondary-btn" type="button" onClick={runAiAnalysis} disabled={uploading || aiAnalysing}>{aiAnalysing ? <LoaderCircle size={14} className="spin" /> : <Sparkles size={14} />} {aiAnalysing ? 'Analysing with AI…' : 'Run AI analysis'}</button><button className="secondary-btn" type="button" onClick={deleteResume} disabled={uploading || aiAnalysing}><Trash2 size={14} /> Delete resume data</button></div>}
+              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{careerProfile.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span><button className="secondary-btn" type="button" onClick={deleteResume} disabled={uploading}><Trash2 size={14} /> Delete resume data</button></div>}
               {resumeAnalysis && <div className="panel analysis-results">
-                <div className="panel-heading"><div><h3>Resume breakdown</h3><p>{resumeAnalysis.extractedWordCount} words · {resumeAnalysis.analysisMethod}</p></div><span className="status-chip">{resumeAnalysis.analysisMethod?.includes('Gemini') ? 'GEMINI ANALYSIS' : 'KEYWORD ANALYSIS'}</span></div>
+                <div className="panel-heading"><div><h3>Resume breakdown</h3><p>{resumeAnalysis.extractedWordCount} words · {resumeAnalysis.analysisMethod}</p></div><span className="status-chip">KEYWORD ANALYSIS</span></div>
                 <div className="analysis-columns">
                   <div><b className="analysis-label">Detected skills</b><div className="analysis-pills">{resumeAnalysis.detectedSkills.map(skill => <span className="skill-pill matched" key={skill}>{skill}</span>)}{!resumeAnalysis.detectedSkills.length && <small>No catalogue skills detected yet.</small>}</div></div>
                   <div><b className="analysis-label">Sections found</b><div className="analysis-pills">{resumeAnalysis.detectedSections.map(section => <span className="skill-pill matched" key={section}>{section}</span>)}</div></div>
@@ -407,7 +388,7 @@ export default function App() {
           {activeTab === 'opportunities' && (
             <section className="form-page">
               <div className="page-heading"><div><div className="eyebrow">JOB RECOMMENDATIONS</div><h1>Job matches</h1><p>Sample roles sorted by how many required skills match your profile.</p></div><div className="match-total"><b>{recommendations.length}</b><span>active roles</span></div></div>
-              <div className="match-explainer"><Sparkles size={17} /><span><b>How matching works</b> — match percentages are calculated from the overlap between job requirements and your profile/resume skills.</span></div>
+              <div className="match-explainer"><Target size={17} /><span><b>How matching works</b> — match percentages are calculated from the overlap between job requirements and your profile/resume skills.</span></div>
               <div className="jobs-list">{recommendations.map(job => <JobCard key={job.jobId} job={job} />)}</div>
               {!recommendations.length && <div className="panel empty-state">No active sample roles found. Add jobs to the backend catalogue to see recommendations.</div>}
             </section>
