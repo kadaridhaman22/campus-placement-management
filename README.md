@@ -1,39 +1,47 @@
-# Campus Placement Management System
+# SR University Placement Portal
 
-A Java 17 and Spring Boot REST API for a campus recruitment platform. Candidates can maintain profiles, discover job listings, and submit applications. The current MVP also supports basic job and application workflow management.
+A campus recruitment platform for **SR University**, starting with a Java 17 and Spring Boot REST API. The portal is intended to support student placement profiles, recruiter job listings, applications and placement workflows.
 
-> **Project status:** Core MVP implemented for candidate profiles, job listings, and applications. The latest GitHub Actions build and all six automated tests passed. Authentication, recruiter accounts, MySQL deployment configuration, and production hardening are not implemented yet.
+> **Current implementation status:** This repository currently contains a working backend MVP for candidate profiles, jobs and applications. The existing six automated tests passed in the latest recorded CI run, and the API has also been started and manually smoke-tested locally. Authentication, recruiter accounts, persistent MySQL configuration and the web frontend are not implemented yet.
 
-## Implemented features
+## Product direction
+
+The target system is a role-based placement portal for:
+- **Students:** maintain placement profiles, browse eligible opportunities and track applications.
+- **Recruiters:** publish openings and review applicants.
+- **Placement administrators:** manage student placement activity, recruiter access and placement reporting.
+
+These are target capabilities, not claims that every role or screen is already implemented.
+
+## Implemented backend features
 
 - Java 17, Spring Boot 3.5.0 and Maven.
-- REST API with feature-oriented controller, service, repository and entity layers.
+- REST API using controller, service, repository and entity layers.
 - Candidate profile create, list, retrieve and update endpoints.
 - Job create, list, retrieve, update and close endpoints.
-- Application submission and application lists by candidate or job.
+- Application submission and lists by candidate or job.
 - Duplicate candidate/job application prevention.
 - Application status workflow with validated transitions.
-- Request validation and consistent JSON error responses.
+- Request validation and structured JSON error responses.
 - Spring Data JPA with an H2 in-memory development database.
-- GitHub Actions CI running Maven `clean verify` on pushes and pull requests.
+- GitHub Actions CI running Maven `clean verify`.
 
-## Technology stack
+## Planned technology stack
 
-| Area | Technology |
-|---|---|
-| Language | Java 17 |
-| Backend framework | Spring Boot 3.5.0 |
-| API | Spring Web / REST |
-| Persistence | Spring Data JPA / Hibernate |
-| Development database | H2 in-memory |
-| Build | Maven |
-| Validation | Jakarta Bean Validation |
-| Testing | JUnit 5, Spring Boot Test, MockMvc |
-| CI | GitHub Actions |
+| Layer | Target technology | Status |
+|---|---|---|
+| Backend | Java 17, Spring Boot | MVP implemented |
+| API | Spring Web / REST | MVP implemented |
+| Persistence | Spring Data JPA | MVP implemented with H2 |
+| Production database | MySQL | Planned |
+| Schema migrations | Flyway | Planned |
+| Authentication | Spring Security | Planned |
+| Frontend | React, TypeScript | Planned |
+| UI styling | Responsive component-based design | Planned |
+| Testing | JUnit 5, Spring Boot Test, MockMvc | Backend tests implemented |
+| CI | GitHub Actions | Configured |
 
-MySQL and schema migration tooling are planned for a later persistence milestone. H2 is currently used so the MVP can run without installing a database.
-
-## API overview
+## Current API overview
 
 Base URL: `http://localhost:8080`
 
@@ -54,15 +62,15 @@ Base URL: `http://localhost:8080`
 | GET | `/api/v1/applications/job/{id}` | List job applicants |
 | PATCH | `/api/v1/applications/{id}/status` | Update application status |
 
-See [docs/API.md](docs/API.md) for request examples, response details, workflow transitions and known limitations. A ready-to-import [Postman collection](postman/Campus-Placement-Management.postman_collection.json) is also included.
+See [docs/API.md](docs/API.md) for request and response examples. Import the [Postman collection](postman/Campus-Placement-Management.postman_collection.json) to exercise the current API.
 
 ## Application workflow
 
 `APPLIED → UNDER_REVIEW → SHORTLISTED → HIRED`
 
-Applications may also be rejected or withdrawn where the transition rules allow it. Terminal statuses cannot be moved to another status.
+Rejection and withdrawal are also supported where the transition rules permit them. Terminal statuses cannot be changed.
 
-## Run locally
+## Run the current backend locally
 
 Prerequisites:
 - JDK 17
@@ -76,7 +84,7 @@ git clone https://github.com/kadaridhaman22/campus-placement-management.git
 cd campus-placement-management
 ```
 
-Run tests:
+Run the automated tests:
 
 ```bash
 mvn clean verify
@@ -94,7 +102,7 @@ Check the health endpoint:
 curl http://localhost:8080/api/v1/health
 ```
 
-The H2 database is in memory and is created automatically by the application. Data is reset when the application stops. No database password or production secret is required for this development setup.
+The current development profile uses an H2 in-memory database. Data resets when the application stops.
 
 ## Repository structure
 
@@ -105,35 +113,21 @@ src/main/java/com/dhaman/campusplacement/
 ├── common/        # Shared exceptions and API error handling
 ├── health/        # Health endpoint
 └── job/           # Job entity, DTOs, API, service and repository
-
-src/test/java/com/dhaman/campusplacement/
-├── PlacementWorkflowIntegrationTest.java
-└── health/HealthControllerTest.java
 ```
 
-## Automated verification
+## Development roadmap
 
-The latest successful CI run executed:
-- 5 application workflow integration tests.
-- 1 health endpoint test.
-- Maven `clean verify` on Java 17.
+1. Review and harden the existing backend and its tests.
+2. Add authentication, password hashing and role-based access for students, recruiters and placement administrators.
+3. Add recruiter profiles, job ownership and student profile extensions.
+4. Configure MySQL using environment variables and add Flyway migrations.
+5. Add pagination, filtering, search and reporting endpoints.
+6. Build the responsive React + TypeScript portal with role-specific dashboards.
+7. Add end-to-end tests, deployment configuration and operational documentation.
 
-All 6 tests passed with 0 failures and 0 errors.
+## Security and data notice
 
-[View GitHub Actions](https://github.com/kadaridhaman22/campus-placement-management/actions)
-
-## Planned next milestones
-
-- Authentication, password hashing and role-based authorisation.
-- Recruiter accounts and job ownership.
-- MySQL configuration through environment variables.
-- Flyway database migrations.
-- Pagination, filtering and search.
-- Additional security, privacy and integration tests.
-
-## Important security limitations
-
-This is an educational MVP, not a production-ready recruitment platform. The API currently has no login, authentication, role checks or ownership checks. Candidate and job endpoints are publicly accessible. Do not use real personal data or deploy it publicly until these controls and production database configuration are added.
+The current MVP has no authentication, role checks or ownership enforcement. Do not deploy it publicly with real student, recruiter or placement data until these controls, privacy safeguards and production database configuration are implemented and tested. Never commit passwords, API keys, signing secrets or real student data.
 
 ## Documentation
 
@@ -143,6 +137,6 @@ This is an educational MVP, not a production-ready recruitment platform. The API
 - [REST API reference](docs/API.md)
 - [Development roadmap](docs/ROADMAP.md)
 
-## License
+## Project ownership and attribution
 
-No project-wide license has been selected for this repository yet. The separate reference fork contains third-party MIT-licensed code; its copyright and license notice must be retained if any of that code is reused. The current implementation in this repository has been written separately.
+This repository is being developed as an original portfolio project. Any third-party code or assets introduced later must retain the applicable licence and attribution notices. A project-wide open-source licence has not yet been selected.
