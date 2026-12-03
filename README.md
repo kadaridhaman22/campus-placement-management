@@ -127,18 +127,19 @@ Implemented:
 - Student onboarding and responsive React dashboard.
 - Career profile persistence and validation.
 - PDF, DOCX and DOC text extraction with a 5 MB upload limit.
-- Resume section/skill detection and improvement prompts using deterministic rules.
+- Deterministic resume section/skill detection and a separate optional Gemini AI analysis endpoint with deterministic fallback.
 - Transparent readiness scoring and score breakdown.
 - Keyword-based job matching with matched skills, skill gaps and explanations.
 - Resume data deletion endpoint that retains the student career profile.
 - Automated backend tests and frontend production build in GitHub Actions.
 
 Not yet implemented:
-- Generative AI provider integration and semantic resume parsing.
+- Richer semantic parsing and evaluation against a curated resume dataset.
 - OCR for scanned/image-only resumes.
 - Authentication, secure sessions and user ownership enforcement.
 - Persistent production database, Flyway migrations and deployment configuration.
 - Browser-based end-to-end and accessibility testing.
+- OCR for scanned/image-only resumes and AI-assisted job matching.
 
 ## Security and privacy notes
 
