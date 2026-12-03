@@ -12,12 +12,30 @@ Build a professional full-stack application that demonstrates practical AI-assis
 
 ## Primary user journey
 
-1. A student creates or completes a profile with academic details, skills, projects, experience, and career preferences.
+1. A student creates or completes a profile with academic details, skills, projects, experience, certifications, and career preferences.
 2. The student uploads a resume.
 3. The system extracts relevant information from the resume and presents the extracted profile for review and correction.
-4. CareerFlow calculates a transparent profile/readiness score using clearly defined criteria.
+4. CareerFlow calculates a transparent profile/readiness score using the rubric below.
 5. CareerFlow compares the student's profile with available sample job and placement opportunities.
 6. The student receives ranked recommendations with match scores, matched skills, missing skills, and practical improvement suggestions.
+
+## Initial profile-readiness scoring rubric
+
+The initial score is out of 100 and uses these weighted dimensions:
+
+| Dimension | Weight |
+|---|---:|
+| Technical and soft skills | 25 |
+| Academic performance | 20 |
+| Projects | 20 |
+| Internship/work experience | 15 |
+| Resume quality and completeness | 10 |
+| Relevant certifications | 10 |
+| **Total** | **100** |
+
+Each dimension must be calculated from documented, reviewable criteria. Missing information should be treated as unknown or incomplete—not silently interpreted as poor ability. The dashboard should show each dimension's contribution and specific ways to improve it.
+
+This is a portfolio readiness indicator, not a hiring prediction, objective measure of a person's worth, or guarantee of placement. Job-specific match scores are calculated separately against each opportunity's stated requirements.
 
 ## Product scope
 
@@ -50,4 +68,4 @@ Work is developed on `feature/pro-platform-upgrade` and reviewed before merging 
 
 ## Open product decisions
 
-The exact scoring rubric, resume file formats, AI provider/approach, job dataset strategy, and preferred visual direction will be confirmed with the project owner before implementation.
+Resume file formats, AI provider/approach, job dataset strategy, and preferred visual direction will be confirmed with the project owner before implementation.
