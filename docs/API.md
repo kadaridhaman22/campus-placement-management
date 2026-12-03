@@ -175,6 +175,13 @@ Supported formats: PDF, DOCX and legacy DOC. Maximum upload size: 5 MB. CareerFl
 
 The upload response includes the extracted word count and detected section names. Students should review and correct their profile details; extraction is not guaranteed to be perfect.
 
+
+### Analyse an uploaded resume
+
+`GET /api/v1/career/profiles/{candidateId}/analysis`
+
+Returns detected skills from a curated skill catalogue, detected resume sections, word count, and improvement suggestions. This is deterministic first-pass extraction from document text, not a generative AI model. The response deliberately omits the raw resume text.
+
 ### Get profile readiness score
 
 `GET /api/v1/career/profiles/{candidateId}/score`
