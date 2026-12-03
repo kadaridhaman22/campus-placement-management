@@ -57,7 +57,17 @@ Health check:
 curl http://localhost:8080/api/v1/health
 ```
 
-The current development profile uses an in-memory H2 database. Data is reset when the application stops.\n\nIn a second terminal, start the frontend:\n\n```bash\ncd frontend\nnpm install\nnpm run dev\n```\n\nOpen `http://localhost:5173`. The frontend calls the backend at `http://localhost:8080` by default. Override it with `VITE_API_BASE_URL` when needed.
+The current development profile uses an in-memory H2 database. Data is reset when the application stops.
+
+In a second terminal, start the frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. The frontend calls the backend at `http://localhost:8080` by default. Override it with `VITE_API_BASE_URL` when needed.
 
 ## CareerFlow API
 
