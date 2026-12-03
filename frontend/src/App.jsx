@@ -54,6 +54,16 @@ export default function App() {
         request(`/api/v1/career/recommendations/${id}`)
       ]);
       setCandidate(student);
+      setCareerProfile(profile);
+      if (profile.resumeFileName) {
+        try {
+          setResumeAnalysis(await request(`/api/v1/career/profiles/${id}/analysis`));
+        } catch {
+          setResumeAnalysis(null);
+        }
+      } else {
+        setResumeAnalysis(null);
+      }
       setForm(current => ({
         ...current, fullName: student.fullName, email: student.email,
         phone: student.phone || '', graduationYear: student.graduationYear || current.graduationYear,
@@ -146,7 +156,9 @@ export default function App() {
     localStorage.removeItem('careerflow_candidate_id');
     setCandidateId(null);
     setCandidate(null);
+    setCareerProfile(null);
     setScore(null);
+    setResumeAnalysis(null);
     setRecommendations([]);
     setForm(emptyForm);
     setActiveTab('overview');
