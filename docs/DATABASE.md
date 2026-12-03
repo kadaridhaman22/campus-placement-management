@@ -1,6 +1,6 @@
 # Database Design
 
-**Status:** Candidate, job and application tables are implemented with JPA and H2 for the current MVP. MySQL production configuration and versioned migrations remain planned.
+**Status:** Candidate, job and application tables are implemented with JPA. H2 remains the default for development and tests. An opt-in MySQL profile and Flyway V1 migration are included.
 
 ## 1. Implemented entities
 
@@ -56,24 +56,38 @@ jobs       (1) -------- (many) job_applications
 - New applications are accepted only while a job is active.
 - Application status changes are checked by the service layer.
 
-## 4. Current database configuration
+## 4. H2 development and test database
 
-The application currently uses an H2 in-memory database:
+The default application configuration uses an H2 in-memory database:
 
 - Database URL: `jdbc:h2:mem:placementdb`
 - Hibernate schema mode: `create-drop`
+- Flyway is disabled for this profile.
 - Tables are generated from JPA entities when the application starts.
 - Data is lost when the application stops.
 
-H2 is used for quick local development and automated tests. It is not the intended production database.
+## 5. MySQL profile and Flyway
 
-## 5. Planned production model
+Activate the MySQL profile with `SPRING_PROFILES_ACTIVE=mysql`. Configure:
+
+- `DB_URL`: JDBC URL (defaults to local `sru_placement` database).
+- `DB_USERNAME`: database user.
+- `DB_PASSWORD`: database password.
+
+The MySQL profile:
+- Uses the MySQL Connector/J driver.
+- Enables Flyway migrations from `classpath:db/migration`.
+- Uses Hibernate `ddl-auto=validate` so Hibernate checks the schema without modifying it.
+- Disables fictional demo vacancy seeding by default.
+
+Migration `V1__create_placement_schema.sql` creates the candidates, jobs and job_applications tables, unique constraints, foreign keys and query-supporting indexes. Future schema changes must be added as new versioned migration files; do not edit a migration after it has been applied to a shared database.
+
+## 6. Planned production model
 
 The next persistence phase will:
-- Configure MySQL through environment variables.
-- Add Flyway versioned migrations.
 - Introduce user accounts and candidate/recruiter roles.
 - Add recruiter ownership to job listings.
 - Add audit timestamps and indexes based on actual query patterns.
+- Extend candidate profiles with verified SRU student registry details.
 
-The earlier logical design for users, recruiter profiles and candidate profiles will be revisited before authentication is implemented. The current simplified candidate entity is not yet an authenticated user account.
+The current simplified candidate entity is not an authenticated user account. Authentication and role enforcement are not implemented.
