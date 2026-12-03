@@ -38,7 +38,7 @@ public class GeminiResumeAnalysisService {
     @Value("${careerflow.ai.gemini.api-key:}")
     private String apiKey;
 
-    @Value("${careerflow.ai.gemini.model:gemini-2.5-flash}")
+    @Value("${careerflow.ai.gemini.model:gemini-3.8-flash}")
     private String model;
 
     @Value("${careerflow.ai.gemini.timeout-seconds:35}")
