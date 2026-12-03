@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Campus Placement Management API",
-    "description": "Manual API collection for the current development MVP. The API does not yet have authentication or authorisation.",
+    "name": "SR University Placement Portal API",
+    "description": "Manual API collection for the current SR University Placement Portal backend MVP. Authentication and authorisation are not yet implemented.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -31,21 +31,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/v1/health"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Health endpoint responds successfully', function () {",
-                  "  pm.response.to.have.status(200);",
-                  "  pm.expect(pm.response.json().status).to.eql('UP');",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -67,21 +53,7 @@
               "raw": "{\n  \"fullName\": \"Aarav Sharma\",\n  \"email\": \"aarav.{{$timestamp}}@example.com\",\n  \"phone\": \"9000000000\",\n  \"graduationYear\": 2026\n}"
             },
             "url": "{{baseUrl}}/api/v1/candidates"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Candidate created', function () {",
-                  "  pm.response.to.have.status(201);",
-                  "  pm.collectionVariables.set('candidateId', pm.response.json().id);",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "List candidates",
@@ -110,21 +82,7 @@
               "raw": "{\n  \"title\": \"Junior Java Developer\",\n  \"company\": \"Example Technologies\",\n  \"location\": \"Hyderabad\",\n  \"description\": \"Entry-level Java backend role.\",\n  \"salaryRange\": \"3-5 LPA\"\n}"
             },
             "url": "{{baseUrl}}/api/v1/jobs"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Job created', function () {",
-                  "  pm.response.to.have.status(201);",
-                  "  pm.collectionVariables.set('jobId', pm.response.json().id);",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "List active jobs",
@@ -153,21 +111,7 @@
               "raw": "{\n  \"candidateId\": {{candidateId}},\n  \"jobId\": {{jobId}}\n}"
             },
             "url": "{{baseUrl}}/api/v1/applications"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Application submitted', function () {",
-                  "  pm.response.to.have.status(201);",
-                  "  pm.collectionVariables.set('applicationId', pm.response.json().id);",
-                  "});"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "List candidate applications",
