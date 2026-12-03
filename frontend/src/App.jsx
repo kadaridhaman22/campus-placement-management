@@ -248,7 +248,7 @@ export default function App() {
             </div>
             {error && <div className="alert error">{error}</div>}
             <button className="primary-btn full-btn" disabled={loading}>{loading ? <LoaderCircle className="spin" size={17} /> : 'Create my CareerFlow profile'} <ArrowUpRight size={17} /></button>
-            <p className="privacy-note"><ShieldCheck size={14} /> Profile data is saved to the backend database and linked in this browser.</p>
+            <p className="privacy-note"><ShieldCheck size={14} /> Portfolio demo only: use fictional details and a sample resume. This public demo has no private user accounts or permanent storage.</p>
           </form>
         </section>
         <footer className="welcome-footer"><span>© 2026 CareerFlow</span><span>Student Career &amp; Placement Tracker</span></footer>
