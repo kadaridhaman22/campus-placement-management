@@ -154,3 +154,16 @@ This is a portfolio demo, not a production service. Authentication and ownership
 - [Development roadmap](docs/ROADMAP.md)
 - [Local demo walkthrough](docs/DEMO_GUIDE.md)
 - [Postman collection](postman/Campus-Placement-Management.postman_collection.json)
+
+## PostgreSQL production profile
+
+The default profile remains an H2 development/demo setup. A PostgreSQL-backed profile is available for deployment:
+
+1. Create a PostgreSQL database and a least-privilege application user.
+2. Set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` in the deployment environment.
+3. Start the backend with the Spring profile `prod` (for example, set `SPRING_PROFILES_ACTIVE=prod`).
+4. Flyway applies versioned SQL migrations from `src/main/resources/db/migration`; Hibernate uses `ddl-auto=validate` and will fail startup if the schema does not match the entities.
+
+Optional connection-pool setting: `DB_POOL_SIZE` (defaults to 10).
+
+Do not use the demo H2 configuration for a public deployment. Do not commit database credentials. Back up PostgreSQL and test migrations against a staging database before production rollout.
