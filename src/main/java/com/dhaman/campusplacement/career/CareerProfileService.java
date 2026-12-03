@@ -69,12 +69,12 @@ public class CareerProfileService {
     private CareerProfile findProfile(Long candidateId) {
         requireCandidate(candidateId);
         return profileRepository.findByCandidateId(candidateId)
-                .orElseThrow(() -> new ResourceNotFoundException("Career profile not found for candidate " + candidateId));
+                .orElseThrow(() -> new ResourceNotFoundException("Career profile", candidateId));
     }
 
     private void requireCandidate(Long candidateId) {
         if (!candidateRepository.existsById(candidateId)) {
-            throw new ResourceNotFoundException("Candidate not found with id " + candidateId);
+            throw new ResourceNotFoundException("Candidate", candidateId);
         }
     }
 }
