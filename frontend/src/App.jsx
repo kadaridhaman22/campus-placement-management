@@ -112,6 +112,15 @@ export default function App() {
         localStorage.setItem('careerflow_candidate_id', id);
         setCandidateId(id);
         setCandidate(student);
+      } else {
+        const updatedStudent = await request(`/api/v1/candidates/${id}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: form.fullName, email: form.email, phone: form.phone,
+            graduationYear: Number(form.graduationYear)
+          })
+        });
+        setCandidate(updatedStudent);
       }
       await request(`/api/v1/career/profiles/${id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
