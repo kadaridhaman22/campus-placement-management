@@ -340,7 +340,16 @@ export default function App() {
                   <div className="extraction-note"><b>You're in control.</b><p>Resume extraction can make mistakes. Review your profile and correct anything that isn't accurate before relying on the score.</p></div>
                 </div>
               </div>
-              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{candidate.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span></div>}
+              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{careerProfile.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span></div>}
+              {resumeAnalysis && <div className="panel analysis-results">
+                <div className="panel-heading"><div><h3>What we found in your resume</h3><p>{resumeAnalysis.extractedWordCount} words · {resumeAnalysis.analysisMethod}</p></div><span className="status-chip">FIRST-PASS ANALYSIS</span></div>
+                <div className="analysis-columns">
+                  <div><b className="analysis-label">Detected skills</b><div className="analysis-pills">{resumeAnalysis.detectedSkills.map(skill => <span className="skill-pill matched" key={skill}>{skill}</span>)}{!resumeAnalysis.detectedSkills.length && <small>No catalogue skills detected yet.</small>}</div></div>
+                  <div><b className="analysis-label">Sections found</b><div className="analysis-pills">{resumeAnalysis.detectedSections.map(section => <span className="skill-pill matched" key={section}>{section}</span>)}</div></div>
+                </div>
+                <div className="analysis-suggestions"><b>Suggestions to improve</b>{resumeAnalysis.improvementSuggestions.map((item, index) => <p key={index}>• {item}</p>)}</div>
+                <p className="analysis-disclaimer">{resumeAnalysis.note}</p>
+              </div>}
             </section>
           )}
 
