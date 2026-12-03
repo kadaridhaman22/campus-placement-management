@@ -13,6 +13,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.nullValue;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -48,7 +49,7 @@ class ResumeDeletionIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.candidateId").value(candidateId))
                 .andExpect(jsonPath("$.skills").value("Java, SQL"))
-                .andExpect(jsonPath("$.resumeFileName").doesNotExist());
+                .andExpect(jsonPath("$.resumeFileName").value(nullValue()));
 
         // Deletion is idempotent: repeating it does not remove the student's profile.
         mockMvc.perform(delete("/api/v1/career/profiles/{candidateId}/resume", candidateId))
