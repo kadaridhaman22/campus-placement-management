@@ -16,10 +16,10 @@ import java.util.regex.Pattern;
 @Service
 public class JobRecommendationService {
     private static final Set<String> SKILL_CATALOGUE = Set.of(
-            "java", "python", "javascript", "typescript", "c", "c++", "c#", "sql",
-            "spring", "spring boot", "hibernate", "react", "angular", "node.js",
+            "java", "python", "javascript", "typescript", "c++", "c#", "sql",
+            "spring boot", "hibernate", "react", "angular", "node.js",
             "html", "css", "git", "github", "linux", "docker", "kubernetes",
-            "aws", "azure", "gcp", "rest", "api", "mongodb", "mysql", "postgresql",
+            "aws", "azure", "gcp", "rest", "mongodb", "mysql", "postgresql",
             "machine learning", "data analysis", "pandas", "numpy", "tensorflow",
             "communication", "problem solving", "agile", "testing", "junit"
     );
