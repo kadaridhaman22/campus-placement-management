@@ -1,90 +1,78 @@
-# Development Roadmap
+# CareerFlow Development Roadmap
 
-**Project:** Campus Placement Management System  
-**Status:** Core learning MVP implemented; security and production persistence are next.
+**Project:** CareerFlow — AI-assisted student career and placement guidance  
+**Delivery approach:** Milestones are completed only when code, documentation and relevant verification are in place. Dates are not guaranteed.
 
-Work is completed milestone by milestone. Dates are intentionally not promised; progress depends on implementation and verification.
+## Milestone 0 — Product direction and repository foundation
+- [x] Rebrand the product as CareerFlow.
+- [x] Define a student-centred portfolio scope.
+- [x] Define readiness score dimensions and weights.
+- [x] Preserve the existing main branch and develop on `feature/pro-platform-upgrade`.
 
-## Milestone 0 — Repository foundation
-- [x] Establish project overview and scope.
-- [x] Document planned features.
-- [x] Document proposed architecture.
-- [x] Document initial database model.
-- [x] Create an incremental development roadmap.
-- [x] Add project build configuration and source package structure.
-- [x] Add ignore rules for generated files, IDE settings, and local secrets.
+## Milestone 1 — Backend foundation
+- [x] Retain Java 17 and Spring Boot REST architecture.
+- [x] Retain candidate identity and job catalogue APIs.
+- [x] Add career profile persistence and validation.
+- [x] Add local development CORS configuration.
+- [x] Configure multipart uploads with a 5 MB limit.
 
-## Milestone 1 — Spring Boot application
-- [x] Create a Java 17 Spring Boot Maven application.
-- [x] Add application entry point and safe defaults.
-- [x] Add a basic health endpoint and automated test.
-- [x] Add GitHub Actions workflow for Maven verification.
-- [x] Confirm CI passes on Java 17.
+## Milestone 2 — Resume analysis and scoring
+- [x] Support PDF, DOCX and legacy DOC uploads.
+- [x] Extract readable text with Apache Tika.
+- [x] Validate extension, detected content type and file size.
+- [x] Detect first-pass skills and common resume sections.
+- [x] Return improvement suggestions and analysis limitations.
+- [x] Implement the transparent 100-point readiness rubric.
+- [x] Add tests for file validation and score calculation.
+- [ ] Add OCR for scanned/image-only resumes.
+- [ ] Add a configurable generative AI provider for richer semantic extraction and feedback.
 
-## Milestone 2 — Persistence and domain model
-- [x] Add Spring Data JPA.
-- [x] Configure H2 in-memory database for development and CI.
-- [x] Implement candidate, job and job-application entities.
-- [x] Implement repositories and relationships.
-- [x] Add unique email and candidate/job application constraints.
-- [x] Test persistence through API integration tests.
-- [ ] Configure MySQL using environment variables.
-- [ ] Add Flyway schema migrations and production database profile.
+## Milestone 3 — Job recommendations
+- [x] Seed five synthetic sample job opportunities.
+- [x] Detect catalogue skills in job descriptions.
+- [x] Compare declared skills and resume evidence against job requirements.
+- [x] Return ranked matches, matched skills, skill gaps and explanations.
+- [x] Add tests for skill overlap and false-positive boundaries.
+- [ ] Improve requirement extraction and semantic matching.
+- [ ] Add filters for role family, location, work mode and experience level.
+- [ ] Evaluate recommendations against a curated test dataset.
 
-## Milestone 3 — Candidate and job management
-- [x] Create, list, retrieve and update candidate profiles.
-- [x] Enforce unique candidate email.
-- [x] Create, list, retrieve and update job listings.
-- [x] Close jobs and prevent new applications to closed jobs.
-- [ ] Add job search, filters, sorting and pagination.
-- [ ] Add recruiter ownership of job listings.
+## Milestone 4 — Student web experience
+- [x] Create React/Vite frontend scaffold.
+- [x] Build student onboarding and profile editing.
+- [x] Build responsive dashboard and readiness breakdown.
+- [x] Build resume upload and analysis view.
+- [x] Build job match cards and next-step suggestions.
+- [x] Add mobile responsive layout.
+- [ ] Add visual regression/accessibility review.
+- [ ] Add loading, empty and error state refinements based on browser testing.
 
-## Milestone 4 — Applications
-- [x] Submit an application.
-- [x] Prevent duplicate applications at service and database levels.
-- [x] List applications by candidate.
-- [x] List applicants by job.
-- [x] Implement permitted application status transitions.
-- [x] Reject invalid transitions from terminal statuses.
-- [ ] Add candidate withdrawal endpoint with ownership checks.
-- [ ] Add cover letter and CV/document support.
+## Milestone 5 — Security and data handling
+- [ ] Implement authentication and secure student sessions.
+- [ ] Enforce ownership on student profile and resume endpoints.
+- [ ] Add resume deletion and retention controls.
+- [ ] Move to persistent database configuration and Flyway migrations.
+- [ ] Add rate limiting, secure file handling and production CORS configuration.
+- [ ] Add privacy and deployment documentation.
 
-## Milestone 5 — Authentication and authorisation
-- [ ] Implement candidate and recruiter registration.
-- [ ] Hash passwords securely.
-- [ ] Implement login and token-based authentication.
-- [ ] Enforce candidate and recruiter roles.
-- [ ] Enforce resource ownership on profile, job and application routes.
-- [ ] Test unauthenticated, forbidden and authorised requests.
-
-## Milestone 6 — Quality and delivery
-- [x] Standardise validation, not-found, duplicate and workflow error responses.
-- [x] Add REST API documentation.
-- [x] Add integration tests for the core candidate-to-hire workflow.
-- [x] Run automated build and tests through GitHub Actions.
-- [ ] Add API pagination and broader edge-case coverage.
-- [ ] Review security, privacy and production configuration.
-- [ ] Add deployment instructions and operational health checks.
+## Milestone 6 — AI integration and portfolio delivery
+- [ ] Add an optional AI analysis provider with a deterministic fallback.
+- [ ] Add AI-generated, evidence-grounded improvement suggestions.
+- [ ] Add a review/edit step for extracted resume fields.
+- [ ] Add Docker-based local setup and deployment configuration.
+- [ ] Add demo walkthrough, architecture diagram and portfolio screenshots.
+- [ ] Complete final security, accessibility and regression checks.
 
 ## Definition of done
 
 A feature is complete only when:
 1. Its behaviour is implemented.
-2. Inputs and permissions are validated.
-3. Relevant automated tests exist and pass.
-4. API documentation is updated.
-5. No credentials or secrets are committed.
-6. The feature status is accurately reflected in the README.
+2. Inputs and failure cases are validated.
+3. Relevant automated tests pass.
+4. API and product documentation are updated.
+5. No credentials, secrets or real student data are committed.
+6. The README and roadmap accurately describe the implementation.
 
-## Development log
+## Current verification
 
-| Area | Status |
-|---|---|
-| Repository foundation | Complete |
-| Spring Boot application and CI | Complete |
-| Candidate profiles | Implemented; CI passed |
-| Job management | Core operations implemented; CI passed |
-| Applications | Core workflow implemented; CI passed |
-| Authentication and authorisation | Not started |
-| MySQL and migrations | Not started |
-| Production hardening | Not started |
+GitHub Actions runs Maven `clean verify` on Java 17 and a Node.js 20 Vite production build. The latest successful verification covers the backend career APIs, readiness scoring, recommendation matching, resume analysis and frontend build. New commits continue to trigger CI.
