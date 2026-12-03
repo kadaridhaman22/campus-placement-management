@@ -29,7 +29,7 @@ function scoreLabel(score) {
 
 export default function App() {
   const [candidateId, setCandidateId] = useState(() => localStorage.getItem('careerflow_candidate_id'));
-  const [candidate, setCandidate] = useState(null);
+  const [candidate, setCandidate] = useState(null);\n  const [careerProfile, setCareerProfile] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [score, setScore] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
@@ -326,7 +326,7 @@ export default function App() {
                   <div className="extraction-note"><b>You're in control.</b><p>Resume extraction can make mistakes. Review your profile and correct anything that isn't accurate before relying on the score.</p></div>
                 </div>
               </div>
-              {candidate?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{candidate.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span></div>}
+              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{candidate.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span></div>}
             </section>
           )}
 
