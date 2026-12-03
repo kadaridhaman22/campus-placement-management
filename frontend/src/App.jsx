@@ -109,8 +109,6 @@ export default function App() {
           })
         });
         id = String(student.id);
-        localStorage.setItem('careerflow_candidate_id', id);
-        setCandidateId(id);
         setCandidate(student);
       } else {
         const updatedStudent = await request(`/api/v1/candidates/${id}`, {
@@ -131,6 +129,8 @@ export default function App() {
           certificationCount: Number(form.certificationCount)
         })
       });
+      localStorage.setItem('careerflow_candidate_id', id);
+      setCandidateId(id);
       setMessage('Your profile has been saved.');
       await loadDashboard(id);
       setActiveTab('overview');
