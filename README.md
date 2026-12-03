@@ -76,7 +76,7 @@ Open `http://localhost:5173`. The frontend calls the backend at `http://localhos
 | PUT | `/api/v1/career/profiles/{candidateId}` | Create/update student career profile |
 | GET | `/api/v1/career/profiles/{candidateId}` | Read profile and resume metadata |
 | POST | `/api/v1/career/profiles/{candidateId}/resume` | Upload and extract resume text |
-| GET | `/api/v1/career/profiles/{candidateId}/score` | Calculate readiness score |
+| GET | `/api/v1/career/profiles/{candidateId}/analysis` | Detect resume skills and sections |\n| GET | `/api/v1/career/profiles/{candidateId}/score` | Calculate readiness score |
 | GET | `/api/v1/career/recommendations/{candidateId}` | Get ranked job recommendations |
 
 The existing candidate, job and application endpoints remain available as supporting APIs. See [docs/API.md](docs/API.md) for full request examples and details.
