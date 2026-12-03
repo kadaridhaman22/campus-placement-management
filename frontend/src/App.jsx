@@ -15,7 +15,14 @@ const emptyForm = {
 async function request(path, options = {}) {
   const response = await fetch(`${API}${path}`, options);
   const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { message: text };
+    }
+  }
   if (!response.ok) throw new Error(data?.error || data?.message || 'Something went wrong. Please try again.');
   return data;
 }
