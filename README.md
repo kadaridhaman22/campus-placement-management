@@ -32,10 +32,10 @@ The score measures profile evidence and completeness. It is not a prediction of 
 - Java 17 and Spring Boot 3.5
 - Spring Web, Bean Validation and Spring Data JPA
 - Apache Tika for PDF and Word text extraction
-- H2 in-memory development database
+- H2 development database (in-memory locally; file-backed in Docker Compose)
 - Maven, JUnit 5 and Spring Boot Test
 - React 18, Vite and lucide-react
-- GitHub Actions CI
+- Optional Google Gemini API integration for evidence-grounded resume analysis (backend-only key; deterministic fallback)\n- Docker and Docker Compose for a local containerised demo\n- GitHub Actions CI
 
 ## Run locally
 
@@ -64,7 +64,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The frontend calls the backend at `http://localhost:8080` by default. Override it with `VITE_API_BASE_URL` when needed.
+Open `http://localhost:5173`. The frontend calls the backend at `http://localhost:8080` by default. Override it with `VITE_API_BASE_URL` when needed.\n\n### Optional Gemini AI\n\nCreate a Gemini API key in Google AI Studio, then set it in the backend process environment (never in React or a committed file):\n\n```bash\nexport GEMINI_API_KEY=your_key_here\nmvn spring-boot:run\n```\n\nOptionally set `GEMINI_MODEL` (default: `gemini-2.5-flash`). With no key, the AI analysis endpoint returns the deterministic analyser result and explains that Gemini is not configured. If the provider fails, CareerFlow also falls back safely. When enabled, extracted resume text is sent to Google for analysis; use synthetic demonstration resumes only.\n\n### Docker Compose demo\n\nWith Docker Desktop or Docker Engine and Compose installed:\n\n```bash\nexport GEMINI_API_KEY=your_key_here # optional; omit for deterministic fallback\ndocker compose up --build\n```\n\nOpen `http://localhost:4173`. The Compose demo uses a file-backed H2 database volume so data survives container restarts. This is still a portfolio/demo configuration, not a production database or security setup.
 
 ## CareerFlow API
 
@@ -74,7 +74,7 @@ Open `http://localhost:5173`. The frontend calls the backend at `http://localhos
 | GET | `/api/v1/career/profiles/{candidateId}` | Read profile and resume metadata |
 | POST | `/api/v1/career/profiles/{candidateId}/resume` | Upload and extract resume text |
 | DELETE | `/api/v1/career/profiles/{candidateId}/resume` | Delete extracted resume data |
-| GET | `/api/v1/career/profiles/{candidateId}/analysis` | Detect resume skills and sections |
+| GET | `/api/v1/career/profiles/{candidateId}/analysis` | Deterministic resume analysis |\n| GET | `/api/v1/career/profiles/{candidateId}/analysis/ai` | Gemini analysis with deterministic fallback |
 | GET | `/api/v1/career/profiles/{candidateId}/score` | Calculate readiness score |
 | GET | `/api/v1/career/recommendations/{candidateId}` | Get ranked job recommendations |
 
@@ -117,7 +117,7 @@ Not yet implemented:
 
 ## Security and privacy notes
 
-This is a portfolio demo, not a production service. Authentication and ownership checks are not implemented, and the development database is in-memory. Resume text is stored after extraction until the student deletes it or the application database is reset. Use synthetic demonstration data only; do not upload real personal resumes or deploy the API publicly until authentication, access controls, retention policy, production storage and deployment configuration are implemented.
+This is a portfolio demo, not a production service. Authentication and ownership checks are not implemented, and the development database is in-memory. Resume text is stored after extraction until the student deletes it or the application database is reset. Use synthetic demonstration data only; do not upload real personal resumes or deploy the API publicly until authentication, access controls, retention policy, production storage and deployment configuration are implemented. If Gemini is enabled, extracted resume text is transmitted to Google's Gemini API for processing. Never commit the API key.
 
 ## Documentation
 
