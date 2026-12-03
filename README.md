@@ -167,3 +167,12 @@ The default profile remains an H2 development/demo setup. A PostgreSQL-backed pr
 Optional connection-pool setting: `DB_POOL_SIZE` (defaults to 10).
 
 Do not use the demo H2 configuration for a public deployment. Do not commit database credentials. Back up PostgreSQL and test migrations against a staging database before production rollout.
+### Run the PostgreSQL deployment stack locally
+
+Set `DATABASE_PASSWORD` in your shell (and optionally `DATABASE_USERNAME`), then run:
+
+```bash
+docker compose -f docker-compose.production.yml up --build
+```
+
+Open `http://localhost:4173`. The database data is persisted in the `careerflow-postgres-data` Docker volume. This stack supplies PostgreSQL and schema migrations, but it does not replace the still-required authentication/authorization work or a deployment security review.
