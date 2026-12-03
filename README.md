@@ -136,13 +136,13 @@ Implemented:
 Not yet implemented:
 - Richer semantic parsing and evaluation against a curated resume dataset.
 - OCR for scanned/image-only resumes.
-- Authentication, secure sessions and user ownership enforcement.
-- Persistent production database, Flyway migrations and deployment configuration.
+- Authentication, secure sessions and student ownership enforcement.
+- PostgreSQL production profile, Flyway migrations and a separate production Compose stack (live startup/migration smoke test still required).
 - Browser-based end-to-end and accessibility testing.
 
 ## Security and privacy notes
 
-This is a portfolio demo, not a production service. Authentication and ownership checks are not implemented, and the development database is in-memory. Resume text is stored after extraction until the student deletes it or the application database is reset. Use synthetic demonstration data only; do not upload real personal resumes or deploy the API publicly until authentication, access controls, retention policy, production storage and deployment configuration are implemented. If Gemini is enabled, extracted resume text is transmitted to Google's Gemini API for processing. Never commit the API key.
+This is a portfolio demo, not a production service. Authentication and ownership checks are not implemented, so candidate IDs are not proof of identity. Do not expose the API publicly or upload real personal resumes until authentication, access controls and a retention policy are implemented. Local development uses H2; a PostgreSQL/Flyway production profile and Compose stack are included but still require a live database startup/migration smoke test. If Gemini is enabled, extracted resume text is transmitted to Google's Gemini API for processing. Use synthetic demonstration resumes and never commit the API key.
 
 ## Documentation
 
@@ -153,6 +153,7 @@ This is a portfolio demo, not a production service. Authentication and ownership
 - [Database notes](docs/DATABASE.md)
 - [Development roadmap](docs/ROADMAP.md)
 - [Local demo walkthrough](docs/DEMO_GUIDE.md)
+- [Fresher interview guide](docs/INTERVIEW_GUIDE.md)
 - [Postman collection](postman/Campus-Placement-Management.postman_collection.json)
 
 ## PostgreSQL production profile
