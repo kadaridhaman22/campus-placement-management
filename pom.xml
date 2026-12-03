@@ -12,13 +12,14 @@
     </parent>
 
     <groupId>com.dhaman</groupId>
-    <artifactId>campus-placement-management</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
-    <name>Campus Placement Management</name>
-    <description>REST API for a campus placement management platform</description>
+    <artifactId>careerflow</artifactId>
+    <version>0.2.0-SNAPSHOT</version>
+    <name>CareerFlow</name>
+    <description>AI-assisted resume analysis and career recommendation platform</description>
 
     <properties>
         <java.version>17</java.version>
+        <tika.version>2.9.2</tika.version>
     </properties>
 
     <dependencies>
@@ -35,9 +36,32 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+            <version>${tika.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-parsers-standard-package</artifactId>
+            <version>${tika.version}</version>
+        </dependency>
+        <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

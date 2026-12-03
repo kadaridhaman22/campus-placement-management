@@ -1,148 +1,179 @@
-# Campus Placement Management System
+# CareerFlow
 
-A Java 17 and Spring Boot REST API for a campus recruitment platform. Candidates can maintain profiles, discover job listings, and submit applications. The current MVP also supports basic job and application workflow management.
+**CareerFlow** is a student-centred career guidance portfolio application. Students create a career profile, upload a PDF or Word resume, review extracted information, receive a transparent profile-readiness score, and discover sample jobs ranked by skill overlap.
 
-> **Project status:** Core MVP implemented for candidate profiles, job listings, and applications. The latest GitHub Actions build and all six automated tests passed. Authentication, recruiter accounts, MySQL deployment configuration, and production hardening are not implemented yet.
+> CareerFlow is an educational portfolio simulation. The current implementation is not a production hiring system and must not be used to make automated hiring decisions.
 
-## Implemented features
+## Product experience
 
-- Java 17, Spring Boot 3.5.0 and Maven.
-- REST API with feature-oriented controller, service, repository and entity layers.
-- Candidate profile create, list, retrieve and update endpoints.
-- Job create, list, retrieve, update and close endpoints.
-- Application submission and application lists by candidate or job.
-- Duplicate candidate/job application prevention.
-- Application status workflow with validated transitions.
-- Request validation and consistent JSON error responses.
-- Spring Data JPA with an H2 in-memory development database.
-- GitHub Actions CI running Maven `clean verify` on pushes and pull requests.
+1. **Build your profile** — add academic performance, skills, projects, experience, certifications and career interests.
+2. **Upload your resume** — PDF, DOCX and legacy DOC files up to 5 MB are accepted by the backend.
+3. **Review extracted content** — CareerFlow extracts text and reports detected resume sections. Students remain responsible for checking and correcting their details.
+4. **Understand your readiness** — a transparent 100-point rubric shows the contribution of skills, academics, projects, experience, resume completeness and certifications.
+5. **Explore matched roles** — active sample jobs are ranked using detected skill overlap, with matched skills and skills to explore.
+6. **Control resume data** — students can delete extracted resume data while retaining their career profile.
 
-## Technology stack
+## Readiness score
 
-| Area | Technology |
-|---|---|
-| Language | Java 17 |
-| Backend framework | Spring Boot 3.5.0 |
-| API | Spring Web / REST |
-| Persistence | Spring Data JPA / Hibernate |
-| Development database | H2 in-memory |
-| Build | Maven |
-| Validation | Jakarta Bean Validation |
-| Testing | JUnit 5, Spring Boot Test, MockMvc |
-| CI | GitHub Actions |
+| Dimension | Weight |
+|---|---:|
+| Technical and soft skills | 25 |
+| Academic performance | 20 |
+| Projects | 20 |
+| Internship/work experience | 15 |
+| Resume quality and completeness | 10 |
+| Relevant certifications | 10 |
+| **Total** | **100** |
 
-MySQL and schema migration tooling are planned for a later persistence milestone. H2 is currently used so the MVP can run without installing a database.
+The score measures profile evidence and completeness. It is not a prediction of employability or a guarantee of placement. Job-specific match percentages are separate from the readiness score.
 
-## API overview
+## Technology
 
-Base URL: `http://localhost:8080`
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/v1/health` | Health check |
-| POST | `/api/v1/candidates` | Create candidate |
-| GET | `/api/v1/candidates` | List candidates |
-| GET | `/api/v1/candidates/{id}` | Get candidate |
-| PUT | `/api/v1/candidates/{id}` | Update candidate |
-| POST | `/api/v1/jobs` | Create job |
-| GET | `/api/v1/jobs` | List active jobs |
-| GET | `/api/v1/jobs/{id}` | Get job |
-| PUT | `/api/v1/jobs/{id}` | Update job |
-| PATCH | `/api/v1/jobs/{id}/close` | Close job |
-| POST | `/api/v1/applications` | Apply for job |
-| GET | `/api/v1/applications/candidate/{id}` | List candidate applications |
-| GET | `/api/v1/applications/job/{id}` | List job applicants |
-| PATCH | `/api/v1/applications/{id}/status` | Update application status |
-
-See [docs/API.md](docs/API.md) for request examples, response details, workflow transitions and known limitations. A ready-to-import [Postman collection](postman/Campus-Placement-Management.postman_collection.json) is also included.
-
-## Application workflow
-
-`APPLIED → UNDER_REVIEW → SHORTLISTED → HIRED`
-
-Applications may also be rejected or withdrawn where the transition rules allow it. Terminal statuses cannot be moved to another status.
+- Java 17 and Spring Boot 3.5
+- Spring Web, Bean Validation and Spring Data JPA
+- Apache Tika for PDF and Word text extraction
+- H2 development database (in-memory locally; file-backed in Docker Compose)
+- Maven, JUnit 5 and Spring Boot Test
+- React 18, Vite and lucide-react
+- Optional Google Gemini API integration for evidence-grounded resume analysis (backend-only key; deterministic fallback)
+- Docker and Docker Compose for a local containerised demo
+- GitHub Actions CI
 
 ## Run locally
 
-Prerequisites:
-- JDK 17
-- Apache Maven 3.9+
-- Git
-
-Clone and enter the repository:
+Prerequisites: JDK 17, Maven 3.9+, and Node.js 20+.
 
 ```bash
 git clone https://github.com/kadaridhaman22/campus-placement-management.git
 cd campus-placement-management
-```
-
-Run tests:
-
-```bash
 mvn clean verify
-```
-
-Start the API:
-
-```bash
 mvn spring-boot:run
 ```
 
-Check the health endpoint:
+Health check:
 
 ```bash
 curl http://localhost:8080/api/v1/health
 ```
 
-The H2 database is in memory and is created automatically by the application. Data is reset when the application stops. No database password or production secret is required for this development setup.
+The current development profile uses an in-memory H2 database. Data is reset when the application stops.
 
-## Repository structure
+In a second terminal, start the frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. The frontend calls the backend at `http://localhost:8080` by default. Override it with `VITE_API_BASE_URL` when needed.
+
+### Optional Gemini AI
+
+Create a Gemini API key in Google AI Studio, then set it in the backend process environment (never in React or a committed file):
+
+```bash
+export GEMINI_API_KEY=your_key_here
+mvn spring-boot:run
+```
+
+Optionally set `GEMINI_MODEL` (default: `gemini-3.8-flash`). With no key, the AI analysis endpoint returns the deterministic analyser result and explains that Gemini is not configured. If the provider fails, CareerFlow also falls back safely. When enabled, extracted resume text is sent to Google for analysis; use synthetic demonstration resumes only.
+
+### Docker Compose demo
+
+With Docker Desktop or Docker Engine and Compose installed:
+
+```bash
+export GEMINI_API_KEY=your_key_here # optional; omit for deterministic fallback
+docker compose up --build
+```
+
+Open `http://localhost:4173`. The Compose demo uses a file-backed H2 database volume so data survives container restarts. This is still a portfolio/demo configuration, not a production database or security setup.
+
+## CareerFlow API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| PUT | `/api/v1/career/profiles/{candidateId}` | Create/update student career profile |
+| GET | `/api/v1/career/profiles/{candidateId}` | Read profile and resume metadata |
+| POST | `/api/v1/career/profiles/{candidateId}/resume` | Upload and extract resume text |
+| DELETE | `/api/v1/career/profiles/{candidateId}/resume` | Delete extracted resume data |
+| GET | `/api/v1/career/profiles/{candidateId}/analysis` | Deterministic resume analysis |
+| GET | `/api/v1/career/profiles/{candidateId}/analysis/ai` | Gemini analysis with deterministic fallback |
+| GET | `/api/v1/career/profiles/{candidateId}/score` | Calculate readiness score |
+| GET | `/api/v1/career/recommendations/{candidateId}` | Get ranked job recommendations |
+
+See [docs/API.md](docs/API.md) for full request examples and details.
+
+## Repository layout
 
 ```text
 src/main/java/com/dhaman/campusplacement/
-├── application/   # Application entity, status, API, service and repository
-├── candidate/     # Candidate entity, DTOs, API, service and repository
-├── common/        # Shared exceptions and API error handling
+├── application/   # Existing application workflow
+├── candidate/     # Student identity/profile basics
+├── career/        # Resume extraction, readiness score, job matching
+├── common/        # Shared API exceptions
 ├── health/        # Health endpoint
-└── job/           # Job entity, DTOs, API, service and repository
+└── job/           # Job catalogue
 
-src/test/java/com/dhaman/campusplacement/
-├── PlacementWorkflowIntegrationTest.java
-└── health/HealthControllerTest.java
+frontend/
+├── src/App.jsx    # Student onboarding and dashboard
+└── src/styles.css # Responsive application styling
 ```
 
-## Automated verification
+## Current engineering status
 
-The latest successful CI run executed:
-- 5 application workflow integration tests.
-- 1 health endpoint test.
-- Maven `clean verify` on Java 17.
+Implemented:
+- Student onboarding and responsive React dashboard.
+- Career profile persistence and validation.
+- PDF, DOCX and DOC text extraction with a 5 MB upload limit.
+- Deterministic resume section/skill detection and a separate optional Gemini AI analysis endpoint with deterministic fallback.
+- Transparent readiness scoring and score breakdown.
+- Keyword-based job matching with matched skills, skill gaps and explanations.
+- Resume data deletion endpoint that retains the student career profile.
+- Automated backend tests, frontend production build and backend/frontend Docker image builds in GitHub Actions.
 
-All 6 tests passed with 0 failures and 0 errors.
+Not yet implemented:
+- Richer semantic parsing and evaluation against a curated resume dataset.
+- OCR for scanned/image-only resumes.
+- Authentication, secure sessions and student ownership enforcement.
+- PostgreSQL production profile, Flyway migrations and a separate production Compose stack (live startup/migration smoke test still required).
+- Browser-based end-to-end and accessibility testing.
 
-[View GitHub Actions](https://github.com/kadaridhaman22/campus-placement-management/actions)
+## Security and privacy notes
 
-## Planned next milestones
-
-- Authentication, password hashing and role-based authorisation.
-- Recruiter accounts and job ownership.
-- MySQL configuration through environment variables.
-- Flyway database migrations.
-- Pagination, filtering and search.
-- Additional security, privacy and integration tests.
-
-## Important security limitations
-
-This is an educational MVP, not a production-ready recruitment platform. The API currently has no login, authentication, role checks or ownership checks. Candidate and job endpoints are publicly accessible. Do not use real personal data or deploy it publicly until these controls and production database configuration are added.
+This is a portfolio demo, not a production service. Authentication and ownership checks are not implemented, so candidate IDs are not proof of identity. Do not expose the API publicly or upload real personal resumes until authentication, access controls and a retention policy are implemented. Local development uses H2; a PostgreSQL/Flyway production profile and Compose stack are included but still require a live database startup/migration smoke test. If Gemini is enabled, extracted resume text is transmitted to Google's Gemini API for processing. Use synthetic demonstration resumes and never commit the API key.
 
 ## Documentation
 
-- [Feature requirements](docs/FEATURES.md)
-- [Architecture overview](docs/ARCHITECTURE.md)
-- [Database design](docs/DATABASE.md)
-- [REST API reference](docs/API.md)
+- [Product vision](docs/PRODUCT_VISION.md)
+- [Readiness scoring rubric](docs/SCORING_RUBRIC.md)
+- [API reference](docs/API.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database notes](docs/DATABASE.md)
 - [Development roadmap](docs/ROADMAP.md)
+- [Local demo walkthrough](docs/DEMO_GUIDE.md)
+- [Fresher interview guide](docs/INTERVIEW_GUIDE.md)
+- [Postman collection](postman/Campus-Placement-Management.postman_collection.json)
 
-## License
+## PostgreSQL production profile
 
-No project-wide license has been selected for this repository yet. The separate reference fork contains third-party MIT-licensed code; its copyright and license notice must be retained if any of that code is reused. The current implementation in this repository has been written separately.
+The default profile remains an H2 development/demo setup. A PostgreSQL-backed profile is available for deployment:
+
+1. Create a PostgreSQL database and a least-privilege application user.
+2. Set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` in the deployment environment.
+3. Start the backend with the Spring profile `prod` (for example, set `SPRING_PROFILES_ACTIVE=prod`).
+4. Flyway applies versioned SQL migrations from `src/main/resources/db/migration`; Hibernate uses `ddl-auto=validate` and will fail startup if the schema does not match the entities.
+
+Optional connection-pool setting: `DB_POOL_SIZE` (defaults to 10).
+
+Do not use the demo H2 configuration for a public deployment. Do not commit database credentials. Back up PostgreSQL and test migrations against a staging database before production rollout.
+### Run the PostgreSQL deployment stack locally
+
+Set `DATABASE_PASSWORD` in your shell (and optionally `DATABASE_USERNAME`), then run:
+
+```bash
+docker compose -f docker-compose.production.yml up --build
+```
+
+Open `http://localhost:4173`. The database data is persisted in the `careerflow-postgres-data` Docker volume. This stack supplies PostgreSQL and schema migrations, but it does not replace the still-required authentication/authorization work or a deployment security review.

@@ -1,77 +1,86 @@
-# Architecture Overview
+# CareerFlow Architecture
 
-**Status:** A single Spring Boot REST application is implemented. Candidate, job and application features use a controller-service-repository structure. Authentication and authorisation are not yet implemented.
+**Purpose:** A student career-guidance portfolio application that demonstrates REST API design, document processing, scoring, matching, persistence and a modern web interface without unnecessary enterprise complexity.
 
-## 1. Current architecture
+## 1. High-level architecture
 
 ```text
-HTTP Client
-    |
-    v
-REST Controllers
-    |
-    v
-Service Layer  ----> Shared exception handling
-    |
-    v
-Spring Data JPA Repositories
-    |
-    v
-H2 in-memory relational database
+React 18 + Vite
+      |
+      | HTTP / JSON + multipart upload
+      v
+Spring Boot REST API
+      |
+      +--> Candidate and career-profile modules
+      |
+      +--> Resume extraction (Apache Tika)
+      |       +--> Deterministic skill/section analysis
+      |       +--> Optional Gemini analysis (backend key only)
+      |               +--> Deterministic fallback
+      |
+      +--> Readiness scoring service (transparent 100-point rubric)
+      |
+      +--> Job recommendation service (deterministic skill overlap)
+      |
+      v
+Spring Data JPA
+      |
+      +--> H2 (local development/demo)
+      |
+      +--> PostgreSQL (prod profile) + Flyway migrations
 ```
 
-## 2. Package organisation
+## 2. Main request flow
+
+1. A student enters profile details in the React application.
+2. React sends JSON to the Spring Boot API.
+3. The controller validates the request DTO.
+4. The service applies business rules and calls a JPA repository.
+5. The repository stores or retrieves data from the configured database.
+6. The controller returns a response DTO; the browser updates the dashboard.
+
+Resume processing follows the same flow, except the browser sends multipart form data. Apache Tika extracts readable text, which is stored with resume metadata. The original file bytes are not persisted.
+
+## 3. Scoring and recommendations
+
+The readiness score and job match percentage are different measurements.
+
+- **Readiness score:** profile evidence and completeness across skills (25), academics (20), projects (20), experience (15), resume quality (10) and certifications (10).
+- **Job match:** percentage of the job's detected skills that overlap with the student's skills and resume evidence.
+
+The recommendation engine is deterministic and keyword-based. It returns matched skills and skill gaps so a student can understand the result. Gemini is optional and enhances resume analysis only; it does not decide the readiness score or rank jobs.
+
+## 4. Persistence
+
+- Local development uses H2 in-memory storage; records reset when the backend stops.
+- The standard Docker Compose demo uses file-backed H2 for convenient local demonstrations.
+- The separate production profile uses PostgreSQL, credentials from environment variables, Flyway SQL migrations and Hibernate `ddl-auto=validate`.
+- The PostgreSQL profile is configuration, not a deployed service. The Compose stack still needs a real local smoke test before claiming production readiness.
+
+The resume text property is explicitly mapped to PostgreSQL `TEXT`, matching the Flyway schema and avoiding a large-object/OID mapping mismatch.
+
+## 5. Package organisation
 
 ```text
 com.dhaman.campusplacement/
-├── application/  # JobApplication entity, status, DTOs, controller, service, repository
-├── candidate/    # Candidate entity, DTOs, controller, service, repository
-├── common/       # API exception handler and shared exceptions
-├── health/       # Health controller
-└── job/          # Job entity, DTOs, controller, service, repository
+├── application/  # Job application workflow and status transitions
+├── candidate/    # Student identity and basic profile details
+├── career/       # Career profile, resume extraction, scoring and matching
+├── common/       # Shared API errors and exceptions
+├── config/       # Web configuration
+├── health/       # Health endpoint
+└── job/          # Job catalogue
 ```
 
-## 3. Request lifecycle
+## 6. Security boundary
 
-1. A client sends an HTTP request.
-2. Spring MVC maps the request to a controller endpoint.
-3. Jakarta Bean Validation checks request DTO fields.
-4. The controller calls the relevant service.
-5. The service enforces business rules, such as duplicate application prevention and allowed status transitions.
-6. A Spring Data JPA repository reads or writes entities.
-7. The controller returns a response DTO and HTTP status.
+Authentication and ownership enforcement are not implemented yet. Candidate IDs are currently identifiers, not proof of identity. The API must not be exposed publicly or used with real student resumes until authenticated sessions, ownership checks, role restrictions, production CORS and a data-retention policy are implemented.
 
-## 4. Current limitations
+## 7. Testing and CI
 
-- No authentication, login, password storage or role-based authorisation.
-- No recruiter account or job ownership model.
-- No ownership checks for candidate and application data.
-- H2 is used for development; MySQL is not configured.
-- Schema is generated by Hibernate for the current MVP; Flyway migrations are not yet present.
+GitHub Actions currently runs:
+- Java 17 Maven `clean verify`.
+- Node.js 20 frontend production build.
+- Backend and frontend Docker image builds.
 
-The API must not be treated as production-ready while these controls are missing.
-
-## 5. Error handling
-
-The shared REST exception handler returns structured JSON for:
-- Missing resources (404).
-- Duplicate candidate or application conflicts (409).
-- Invalid workflow transitions or attempts to apply to closed jobs (409).
-- Request validation failures (400), including field-level messages.
-
-Unexpected internal errors are left to Spring's default error handling and should not expose secrets.
-
-## 6. Testing strategy
-
-The GitHub Actions pipeline runs Maven `clean verify` on Java 17. Current tests cover:
-- Health endpoint response.
-- Candidate creation.
-- Job creation.
-- Application submission.
-- Duplicate application rejection.
-- Application status progression.
-- Candidate/job application listing.
-- Invalid job request validation.
-- Missing job response.
-
-A feature is not marked complete solely because its source file exists; relevant tests must pass.
+The current automated tests cover the existing API/business logic, resume validation and extraction, readiness scoring, and deterministic skill matching. Remaining verification includes PostgreSQL startup/migration against a real database, browser end-to-end flows, accessibility checks and the final security review.

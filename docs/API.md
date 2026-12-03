@@ -1,9 +1,6 @@
-# REST API Reference
+# CareerFlow API Reference
 
-**Base URL:** `http://localhost:8080`  
-**API prefix:** `/api/v1`
-
-The endpoints below are implemented in the current development MVP. There is no authentication or role-based authorisation yet. Do not deploy this API publicly with real candidate data until access control, privacy controls, and production database configuration are implemented.
+This document describes the current REST API. Unless stated otherwise, request and response bodies use JSON.
 
 ## Health
 
@@ -11,57 +8,11 @@ The endpoints below are implemented in the current development MVP. There is no 
 
 `GET /api/v1/health`
 
-Example response:
+Returns `{"status":"UP"}` when the application is running.
 
-```json
-{"status":"UP"}
-```
+## Candidate and student identity
 
-## Jobs
-
-### Create a job
-
-`POST /api/v1/jobs`
-
-Request:
-
-```json
-{
-  "title": "Junior Java Developer",
-  "company": "Example Technologies",
-  "location": "Hyderabad",
-  "description": "Entry-level Java backend role.",
-  "salaryRange": "3-5 LPA"
-}
-```
-
-Returns `201 Created` and the created job.
-
-### List jobs
-
-`GET /api/v1/jobs`
-
-By default, only active jobs are returned. Use `?activeOnly=false` to include closed jobs.
-
-### Get a job
-
-`GET /api/v1/jobs/{jobId}`
-
-### Update a job
-
-`PUT /api/v1/jobs/{jobId}`
-
-Uses the same JSON request body as job creation.
-
-### Close a job
-
-`PATCH /api/v1/jobs/{jobId}/close`
-
-Closing a job makes it inactive and prevents new applications. Existing applications remain stored.
-
-## Candidates
-
-### Create a candidate profile
+### Create a candidate
 
 `POST /api/v1/candidates`
 
@@ -92,47 +43,98 @@ Email addresses must be unique. Returns `201 Created`.
 
 Uses the same request fields as candidate creation. The email must remain unique.
 
-## Applications
+## CareerFlow student profile and recommendations
 
-### Apply for a job
+Create a candidate first, then create or update their career profile.
 
-`POST /api/v1/applications`
+### Create or update a career profile
+
+`PUT /api/v1/career/profiles/{candidateId}`
 
 Request:
 
 ```json
 {
-  "candidateId": 1,
-  "jobId": 1
+  "skills": "Java, Spring Boot, SQL, Git, REST APIs",
+  "careerInterests": "Backend engineering and cloud development",
+  "cgpa": 8.2,
+  "projectCount": 3,
+  "experienceMonths": 2,
+  "certificationCount": 2
 }
 ```
 
-Returns `201 Created` with initial status `APPLIED`. A candidate cannot apply to the same job more than once. The job must be active.
+CGPA must be between 0 and 10. Counts are validated and must be non-negative.
 
-### List a candidate's applications
+### Get a career profile
 
-`GET /api/v1/applications/candidate/{candidateId}`
+`GET /api/v1/career/profiles/{candidateId}`
 
-### List applicants for a job
+Returns profile details and resume metadata, not raw extracted resume text.
 
-`GET /api/v1/applications/job/{jobId}`
+### Upload a resume
 
-### Update application status
+`POST /api/v1/career/profiles/{candidateId}/resume`
 
-`PATCH /api/v1/applications/{applicationId}/status`
+Content type: `multipart/form-data`; form field: `file`.
 
-Request:
+Supported formats: PDF, DOCX and legacy DOC. Maximum size: 5 MB. Apache Tika extracts text, which is stored for analysis and recommendations. The original file bytes are not persisted. Scanned/image-only documents require OCR, which is not implemented.
 
-```json
-{"status":"UNDER_REVIEW"}
-```
+### Delete resume data
 
-Allowed transitions:
+`DELETE /api/v1/career/profiles/{candidateId}/resume`
 
-- `APPLIED` → `UNDER_REVIEW`, `REJECTED`, or `WITHDRAWN`
-- `UNDER_REVIEW` → `SHORTLISTED` or `REJECTED`
-- `SHORTLISTED` → `HIRED` or `REJECTED`
-- `HIRED`, `REJECTED`, and `WITHDRAWN` are terminal states.
+Returns `204 No Content`. Clears the stored filename, content type, size, extracted text and upload timestamp while retaining the career profile.
+
+### Analyse a resume
+
+`GET /api/v1/career/profiles/{candidateId}/analysis`
+
+Returns deterministic detected skills, common resume sections, word count and improvement suggestions. It does not return raw resume text.
+
+### Run optional Gemini analysis
+
+`GET /api/v1/career/profiles/{candidateId}/analysis/ai`
+
+When configured, the backend sends a bounded excerpt of extracted resume text to Google Gemini. The key is read from the backend-only `GEMINI_API_KEY` environment variable. If no key is configured or the provider fails, the deterministic analyser is returned and the response identifies the fallback. Use synthetic demonstration resumes unless third-party processing has been explicitly approved.
+
+### Get readiness score
+
+`GET /api/v1/career/profiles/{candidateId}/score`
+
+The transparent 100-point rubric is:
+
+| Dimension | Weight |
+|---|---:|
+| Technical and soft skills | 25 |
+| Academic performance | 20 |
+| Projects | 20 |
+| Internship/work experience | 15 |
+| Resume quality and completeness | 10 |
+| Relevant certifications | 10 |
+| **Total** | **100** |
+
+This is a profile-readiness indicator, not a hiring prediction or guarantee of placement.
+
+### Get job recommendations
+
+`GET /api/v1/career/recommendations/{candidateId}`
+
+Returns active jobs ranked by overlap between job-description skills and the student's profile/resume evidence. Results include match percentage, matched skills, skills to explore and an explanation. Matching is deterministic and keyword-based.
+
+## Supporting job and application APIs
+
+The repository retains a basic job catalogue and application workflow.
+
+- `GET /api/v1/jobs` — list active jobs (supports `activeOnly` query parameter).
+- `GET /api/v1/jobs/{id}` — read a job.
+- `POST /api/v1/jobs` — create a job.
+- `PUT /api/v1/jobs/{id}` — update a job.
+- `PATCH /api/v1/jobs/{id}/close` — close a job.
+- `POST /api/v1/applications` — apply using `candidateId` and `jobId`.
+- `GET /api/v1/applications/candidate/{candidateId}` — list candidate applications.
+- `GET /api/v1/applications/job/{jobId}` — list applications for a job.
+- `PATCH /api/v1/applications/{applicationId}/status` — move an application through allowed status transitions.
 
 ## HTTP status codes
 
@@ -140,17 +142,15 @@ Allowed transitions:
 |---|---|
 | 200 | Request completed |
 | 201 | Resource created |
+| 204 | Resume data deleted |
 | 400 | Request validation failed |
 | 404 | Requested resource does not exist |
 | 409 | Duplicate resource or invalid workflow transition |
 
-Validation errors include a `fieldErrors` object identifying invalid request fields.
-
 ## Current limitations
 
-- Authentication and role-based permissions are not implemented.
-- Candidate and recruiter ownership is not enforced.
-- H2 in-memory database is used for development; its data resets when the application stops.
-- MySQL and versioned schema migrations are not configured yet.
-- Pagination, search, CV uploads, and cover letters are not implemented.
-- These endpoints are a learning/MVP implementation, not a production-ready recruitment service.
+- Authentication, secure sessions and candidate ownership enforcement are not implemented. Candidate IDs are not authentication credentials.
+- Do not expose the API publicly or upload real personal resumes until authentication and ownership checks are complete.
+- H2 is used for local development; PostgreSQL + Flyway are available through the `prod` profile. The PostgreSQL Compose stack has not yet had a live startup/migration smoke test.
+- OCR, semantic job matching, pagination and advanced search are not implemented.
+- Gemini enhances resume analysis only. Readiness scoring and job ranking remain deterministic.
