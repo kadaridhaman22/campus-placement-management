@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 public class ResumeAnalysisService {
     private static final Set<String> SKILLS = Set.of(
             "java", "python", "javascript", "typescript", "c++", "c#", "sql", "spring boot",
-            "spring", "hibernate", "react", "angular", "node.js", "html", "css", "git",
+            "hibernate", "react", "angular", "node.js", "html", "css", "git",
             "github", "linux", "docker", "kubernetes", "aws", "azure", "gcp", "rest api",
             "mongodb", "mysql", "postgresql", "machine learning", "data analysis", "pandas",
             "numpy", "tensorflow", "communication", "problem solving", "agile", "testing",
