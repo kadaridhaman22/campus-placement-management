@@ -8,7 +8,7 @@ CareerFlow is a full-stack student career and placement tracker built with Java,
 - **Resume parsing** — Upload PDF, DOCX, or DOC files (up to 5 MB). Uses Apache Tika on the backend to extract text and detect skills and resume sections.
 - **Readiness score** — Calculates a score out of 100 across six weighted categories with suggestions on what to improve.
 - **Job matching** — Compares your profile and resume skills against sample job listings and shows matched skills and missing skills for each role.
-- **Optional Gemini analysis** — Can send extracted resume text to Google Gemini if `GEMINI_API_KEY` is set; otherwise falls back to keyword-based analysis.
+- **Resume analysis** — Uses explicit keyword and section matching to identify listed skills, common resume sections, and areas to improve.
 - **Resume management** — Delete extracted resume text and file metadata at any time while keeping your profile.
 
 ## Tech Stack
@@ -44,13 +44,6 @@ mvn spring-boot:run
 ```
 
 Backend runs on `http://localhost:8080` (health check: `GET /api/v1/health`). By default it uses an in-memory H2 database.
-
-To enable optional Gemini resume suggestions, set `GEMINI_API_KEY` in your terminal before starting the backend:
-
-```bash
-export GEMINI_API_KEY=your_key_here
-mvn spring-boot:run
-```
 
 ### 2. Start the frontend
 
@@ -112,5 +105,5 @@ frontend/
 
 ## Notes
 
-- Built as a student project using seeded sample jobs and local H2 storage by default.
+- Built as a student project using seeded sample jobs and local H2 storage by default. Resume parsing and recommendations use deterministic rules; no external AI provider or API key is required.
 - Authentication and user login are not added yet, so candidate IDs are stored in browser `localStorage` for local testing.
