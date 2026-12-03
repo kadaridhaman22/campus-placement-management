@@ -5,7 +5,7 @@ import {
   Menu, Search, ShieldCheck, Sparkles, Target, Trash2, UploadCloud, UserRound, X
 } from 'lucide-react';
 
-const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 const emptyForm = {
   fullName: '', email: '', phone: '', graduationYear: new Date().getFullYear() + 1,
   skills: '', careerInterests: '', cgpa: '', projectCount: 0,
