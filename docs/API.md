@@ -134,6 +134,70 @@ Allowed transitions:
 - `SHORTLISTED` → `HIRED` or `REJECTED`
 - `HIRED`, `REJECTED`, and `WITHDRAWN` are terminal states.
 
+
+## CareerFlow student profile and recommendations
+
+The career endpoints use the existing candidate record as the student identity. Create a candidate first, then create or update their career profile.
+
+### Create or update a career profile
+
+`PUT /api/v1/career/profiles/{candidateId}`
+
+Request:
+
+```json
+{
+  "skills": "Java, Spring Boot, SQL, Git, REST APIs",
+  "careerInterests": "Backend engineering and cloud development",
+  "cgpa": 8.2,
+  "projectCount": 3,
+  "experienceMonths": 2,
+  "certificationCount": 2
+}
+```
+
+CGPA must be between 0 and 10. Counts must be non-negative and within the request validation limits. The operation is an upsert for the candidate's career profile.
+
+### Get a career profile
+
+`GET /api/v1/career/profiles/{candidateId}`
+
+Returns the student's academic and career information plus resume metadata. Extracted resume text is not returned by this endpoint.
+
+### Upload a resume
+
+`POST /api/v1/career/profiles/{candidateId}/resume`
+
+Content type: `multipart/form-data`  
+Form field: `file`
+
+Supported formats: PDF, DOCX and legacy DOC. Maximum upload size: 5 MB. CareerFlow extracts text and stores the extracted text for scoring and matching; it does not currently store the original file bytes. Scanned/image-only PDFs require OCR, which is not implemented in this milestone.
+
+The upload response includes the extracted word count and detected section names. Students should review and correct their profile details; extraction is not guaranteed to be perfect.
+
+### Get profile readiness score
+
+`GET /api/v1/career/profiles/{candidateId}/score`
+
+Returns a transparent score out of 100 with this initial rubric:
+
+| Dimension | Weight |
+|---|---:|
+| Technical and soft skills | 25 |
+| Academic performance | 20 |
+| Projects | 20 |
+| Internship/work experience | 15 |
+| Resume quality and completeness | 10 |
+| Relevant certifications | 10 |
+
+The score is a portfolio readiness indicator, not a hiring prediction or guarantee of placement. Missing evidence does not mean the student lacks ability; it indicates that the profile is incomplete.
+
+### Get job recommendations
+
+`GET /api/v1/career/recommendations/{candidateId}`
+
+Returns active jobs ranked by overlap between detected job-description skills and the student's profile/resume evidence. Each result includes a match percentage, matched skills, skills to explore, and an explanation. This initial matching engine is deterministic and keyword-based; it is not yet a generative AI model.
+
 ## HTTP status codes
 
 | Status | Meaning |
@@ -152,5 +216,5 @@ Validation errors include a `fieldErrors` object identifying invalid request fie
 - Candidate and recruiter ownership is not enforced.
 - H2 in-memory database is used for development; its data resets when the application stops.
 - MySQL and versioned schema migrations are not configured yet.
-- Pagination, search, CV uploads, and cover letters are not implemented.
+- Pagination and advanced search are not implemented. CareerFlow supports PDF/DOCX/DOC text extraction but does not yet provide OCR for scanned resumes.
 - These endpoints are a learning/MVP implementation, not a production-ready recruitment service.
