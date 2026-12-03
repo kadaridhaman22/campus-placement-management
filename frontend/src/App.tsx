@@ -19,6 +19,9 @@ type PortalRole = "STUDENT" | "RECRUITER" | "PLACEMENT_OFFICER";
 type AccountStatus = { registered: boolean; displayName: string | null; email: string | null; role: PortalRole | null; companyName: string | null };
 type Job = { id: number; title: string; company: string; location: string; description: string; salaryRange?: string; active: boolean; createdAt: string };
 type Application = { id: number; candidateId: number; candidateName: string; jobId: number; jobTitle: string; company: string; status: string; appliedAt: string };
+
+type ApplicationStatusHistory = { id: number; applicationId: number; fromStatus: string | null; toStatus: string; note: string; changedAt: string };
+
 type Candidate = { id: number; fullName: string; email: string; phone?: string; graduationYear?: number };
 type RegistryEntry = { id: number; studentNumber: string; fullName: string; universityEmail: string; graduationYear: number; active: boolean; claimed: boolean };
 type PortalUser = { id: number; displayName: string; email: string; role: string; companyName?: string; active: boolean };
@@ -219,6 +222,17 @@ export default function App() {
     finally { setBusy(false); }
   };
 
+  const withdrawApplication = async (applicationId: number) => {
+    if (!user) return;
+    setBusy(true); setError("");
+    try {
+      await api<Application>(`/api/v1/applications/${applicationId}/withdraw`, { method: "POST" }, user);
+      setNotice("Application withdrawn successfully.");
+      await loadData();
+    } catch (e) { setError(messageOf(e)); }
+    finally { setBusy(false); }
+  };
+
   const changeApplicationStatus = async (applicationId: number, status: string) => {
     setBusy(true); setError("");
     try {
@@ -341,7 +355,7 @@ export default function App() {
         {busy && <div className="loading-line"/>}
         {activeTab === "overview" && <Overview role={account.role!} displayName={account.displayName || "there"} jobs={jobs} applications={applications} registry={registry} portalUsers={portalUsers} onExplore={() => setActiveTab(account.role === "STUDENT" ? "opportunities" : "jobs")} onCreate={() => setActiveTab("create")} onApplicants={openApplicants}/>}
         {account.role === "STUDENT" && activeTab === "opportunities" && <StudentOpportunities jobs={jobs} applications={applications} onApply={applyForJob}/>}
-        {account.role === "STUDENT" && activeTab === "applications" && <StudentApplications applications={applications}/>}
+        {account.role === "STUDENT" && activeTab === "applications" && <StudentApplications applications={applications} onWithdraw={withdrawApplication}/>}
         {account.role === "STUDENT" && activeTab === "profile" && <StudentProfile profile={profile} user={user} linked={currentProviders} onLinkGoogle={connectGoogle} onLinkPhone={() => setActiveTab("link-phone")}/>}
         {account.role === "STUDENT" && activeTab === "link-phone" && <LinkPhone phone={linkPhone} setPhone={setLinkPhone} otp={linkOtp} setOtp={setLinkOtp} hasConfirmation={!!linkConfirmation} busy={busy} error={error} notice={notice} onSend={sendLinkPhoneCode} onVerify={verifyLinkPhoneCode} onCancel={() => setLinkConfirmation(null)}/>}
         {account.role === "RECRUITER" && activeTab === "jobs" && <RecruiterJobs jobs={jobs} onCreate={() => setActiveTab("create")} onApplicants={openApplicants} onClose={closeJob}/>}
@@ -446,8 +460,27 @@ function JobList({jobs,applications,onApply}:{jobs:Job[];applications:Applicatio
   return <div className="job-grid">{jobs.map(job=>{const applied=applications.some(a=>a.jobId===job.id);return <article className="job-card" key={job.id}><div className="job-card-top"><div className="company-icon">{job.company.slice(0,1).toUpperCase()}</div><span className="status-pill">{job.active?"Accepting applications":"Closed"}</span></div><h3>{job.title}</h3><p className="company-name">{job.company}</p><div className="job-meta"><span>⌖ {job.location}</span><span>◷ {new Date(job.createdAt).toLocaleDateString()}</span></div>{job.salaryRange&&<div className="salary-tag">{job.salaryRange}</div>}<p className="job-description">{job.description}</p><button className={`button ${applied?"secondary":"primary"} full`} onClick={()=>onApply(job.id)} disabled={applied||!job.active}>{applied?"Application submitted":"Apply for this role"}</button></article>;})}</div>;
 }
 
-function StudentApplications({applications}:{applications:Application[]}) {
-  return <section className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR PLACEMENT JOURNEY</span><h3>Application tracker</h3></div><span className="count-pill">{applications.length} total</span></div>{applications.length?<div className="table-wrap"><table><thead><tr><th>POSITION</th><th>COMPANY</th><th>APPLIED ON</th><th>STATUS</th></tr></thead><tbody>{applications.map(a=><tr key={a.id}><td><strong>{a.jobTitle}</strong></td><td>{a.company}</td><td>{new Date(a.appliedAt).toLocaleDateString()}</td><td><span className={`application-status ${a.status.toLowerCase()}`}>{a.status.replaceAll("_"," ")}</span></td></tr>)}</tbody></table></div>:<EmptyState title="No applications yet" text="Once you apply to an opportunity, you can follow each stage here."/>}</section>;
+function StudentApplications({applications,onWithdraw}:{applications:Application[];onWithdraw:(id:number)=>void}) {
+  const [expanded,setExpanded]=useState<number|null>(null);
+  const [history,setHistory]=useState<Record<number,ApplicationStatusHistory[]>>({});
+  const [loading,setLoading]=useState<number|null>(null);
+  const [historyError,setHistoryError]=useState("");
+  const toggleHistory=async(id:number)=>{
+    if(expanded===id){setExpanded(null);return;}
+    setExpanded(id);setHistoryError("");
+    if(history[id])return;
+    setLoading(id);
+    try{const rows=await api<ApplicationStatusHistory[]>(`/api/v1/applications/${id}/history`);setHistory(previous=>({...previous,[id]:rows}));}
+    catch(e){setHistoryError(messageOf(e));}
+    finally{setLoading(null);}
+  };
+  return <section className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR PLACEMENT JOURNEY</span><h3>Application tracker</h3></div><span className="count-pill">{applications.length} total</span></div>
+    {applications.length?<div className="table-wrap"><table><thead><tr><th>POSITION</th><th>COMPANY</th><th>APPLIED ON</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{applications.map(a=><React.Fragment key={a.id}>
+      <tr><td><strong>{a.jobTitle}</strong></td><td>{a.company}</td><td>{new Date(a.appliedAt).toLocaleDateString()}</td><td><span className={`application-status ${a.status.toLowerCase()}`}>{a.status.replaceAll("_"," ")}</span></td>
+        <td><div className="inline-actions"><button className="text-link" onClick={()=>void toggleHistory(a.id)}>{expanded===a.id?"Hide history":"View history"}</button>{a.status==="APPLIED"&&<button className="text-link danger-text" onClick={()=>onWithdraw(a.id)}>Withdraw</button>}</div></td></tr>
+      {expanded===a.id&&<tr><td colSpan={5}><div className="history-panel">{loading===a.id?<span className="muted">Loading history…</span>:historyError?<span className="eligibility-warning">{historyError}</span>:<div className="history-timeline">{(history[a.id]||[]).map(item=><div className="history-item" key={item.id}><span className="history-dot"/><div><strong>{item.toStatus.replaceAll("_"," ")}</strong><small>{item.note}</small><time>{new Date(item.changedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</time></div></div>)}</div>}</div></td></tr>}
+    </React.Fragment>)}</tbody></table></div>:<EmptyState title="No applications yet" text="Once you apply to an opportunity, you can follow each stage here."/>}
+  </section>;
 }
 
 function StudentProfile({profile,user,linked,onLinkGoogle,onLinkPhone}:{profile:Candidate|null;user:User;linked:Set<string>;onLinkGoogle:()=>void;onLinkPhone:()=>void}) {
