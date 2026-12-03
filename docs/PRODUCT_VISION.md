@@ -2,9 +2,9 @@
 
 ## Product direction
 
-Campus Placement Management is an enterprise-style portfolio application that demonstrates how a university placement cell can coordinate students, recruiters, job opportunities, applications, and placement outcomes.
+**CareerFlow** is an enterprise-style campus placement management portfolio application. It demonstrates how a university placement cell can coordinate students, recruiters, job opportunities, applications, and placement outcomes.
 
-This is a portfolio simulation, not a production service for handling real student records.
+CareerFlow is a portfolio simulation, not a production service for handling real student records.
 
 ## Primary objective
 
@@ -39,8 +39,8 @@ Deliver a polished, secure, testable full-stack application with clear architect
 
 ## Delivery approach
 
-Work is developed on feature/pro-platform-upgrade and reviewed before merging into main. Each milestone should have a focused commit and verifiable checks.
+Work is developed on `feature/pro-platform-upgrade` and reviewed before merging into `main`. Each milestone should have a focused commit and verifiable checks.
 
 ## Open product decisions
 
-The product name/branding, institution context, student and recruiter profile fields, eligibility rules, and preferred visual direction will be confirmed with the project owner before those assumptions become product requirements.
+The institution context, student and recruiter profile fields, eligibility rules, and preferred visual direction will be confirmed with the project owner before those assumptions become product requirements.
