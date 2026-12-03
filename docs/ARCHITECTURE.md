@@ -58,7 +58,8 @@ frontend/
 5. The extracted text is stored with resume metadata in the career profile.
 6. A first-pass analyser identifies terms from a curated skill catalogue and detects common resume sections.
 7. The readiness service calculates a transparent 100-point score using skills, academics, projects, experience, resume completeness and certifications.
-8. The optional AI endpoint sends a bounded excerpt of extracted resume text to Gemini when configured. It returns evidence-grounded skills, sections and suggestions; if disabled or unavailable, the deterministic analysis is returned.\n9. The recommendation service compares detected skills in active job descriptions with student profile and resume evidence, then returns ranked roles and skill gaps.
+8. The optional AI endpoint sends a bounded excerpt of extracted resume text to Gemini when configured. It returns evidence-grounded skills, sections and suggestions; if disabled or unavailable, the deterministic analysis is returned.
+9. The recommendation service compares detected skills in active job descriptions with student profile and resume evidence, then returns ranked roles and skill gaps.
 
 The baseline analyser and matcher are deterministic. Gemini optionally enhances resume analysis only; job matching remains deterministic and explainable. Students must review extracted details; neither the score nor match percentage is a hiring decision.
 
