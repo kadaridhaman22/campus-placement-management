@@ -10,7 +10,8 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;\nimport java.util.regex.Pattern;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 @Service
 public class JobRecommendationService {
@@ -75,7 +76,13 @@ public class JobRecommendationService {
                 job.getLocation(), score, List.copyOf(matched), List.copyOf(missing), explanation);
     }
 
-    private boolean containsPhrase(String text, String phrase) {\n        if (text == null || text.isBlank()) return false;\n        return Pattern.compile("(?i)(?<![a-z0-9])" + Pattern.quote(phrase) + "(?![a-z0-9])")\n                .matcher(text).find();\n    }\n\n    private Set<String> splitSkills(String value) {
+    private boolean containsPhrase(String text, String phrase) {
+        if (text == null || text.isBlank()) return false;
+        return Pattern.compile("(?i)(?<![a-z0-9])" + Pattern.quote(phrase) + "(?![a-z0-9])")
+                .matcher(text).find();
+    }
+
+    private Set<String> splitSkills(String value) {
         if (value == null || value.isBlank()) return Set.of();
         return Arrays.stream(value.toLowerCase(Locale.ROOT).split("[,;\\n]"))
                 .map(String::trim).filter(s -> !s.isBlank())
