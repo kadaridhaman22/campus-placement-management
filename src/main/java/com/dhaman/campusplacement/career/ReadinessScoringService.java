@@ -52,7 +52,7 @@ public class ReadinessScoringService {
     private List<String> tokens(String value) {
         if (value == null || value.isBlank()) return List.of();
         return Arrays.stream(value.split("[,;\\n]"))
-                .map(String::trim).filter(s -> !s.isBlank()).distinct().toList();
+                .map(String::trim).map(s -> s.toLowerCase(Locale.ROOT))\n                .filter(s -> !s.isBlank()).distinct().toList();
     }
 
     private double round(double value) {
