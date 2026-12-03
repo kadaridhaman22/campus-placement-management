@@ -37,8 +37,7 @@ public class JobRecommendationService {
         CareerProfile profile = profileRepository.findByCandidateId(candidateId)
                 .orElseThrow(() -> new ResourceNotFoundException("Career profile", candidateId));
         Set<String> studentSkills = splitSkills(profile.getSkills());
-        String studentEvidence = (profile.getCareerInterests() == null ? "" : profile.getCareerInterests())
-                + " " + (profile.getResumeText() == null ? "" : profile.getResumeText());
+        String studentEvidence = profile.getResumeText() == null ? "" : profile.getResumeText();
         return jobRepository.findByActiveTrueOrderByCreatedAtDesc().stream()
                 .map(job -> score(candidateId, job, studentSkills, studentEvidence))
                 .sorted((a, b) -> Double.compare(b.matchScore(), a.matchScore()))
