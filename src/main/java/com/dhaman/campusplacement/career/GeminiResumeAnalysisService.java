@@ -72,6 +72,11 @@ public class GeminiResumeAnalysisService {
 
         try {
             return requestGemini(candidateId, profile, resumeText);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            log.warn("Gemini resume analysis interrupted; using deterministic fallback");
+            return fallbackResponse(fallback,
+                    "Gemini analysis was interrupted. The deterministic analysis is shown instead.");
         } catch (Exception ex) {
             // Never log the resume, API key, or provider response because they may contain personal data.
             log.warn("Gemini resume analysis unavailable; using deterministic fallback ({})",
