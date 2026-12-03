@@ -29,9 +29,11 @@ function scoreLabel(score) {
 
 export default function App() {
   const [candidateId, setCandidateId] = useState(() => localStorage.getItem('careerflow_candidate_id'));
-  const [candidate, setCandidate] = useState(null);\n  const [careerProfile, setCareerProfile] = useState(null);
+  const [candidate, setCandidate] = useState(null);
+  const [careerProfile, setCareerProfile] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [score, setScore] = useState(null);
+  const [resumeAnalysis, setResumeAnalysis] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
