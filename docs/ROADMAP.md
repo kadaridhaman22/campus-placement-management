@@ -25,7 +25,7 @@
 - [x] Implement the transparent 100-point readiness rubric.
 - [x] Add tests for file validation and score calculation.
 - [ ] Add OCR for scanned/image-only resumes.
-- [ ] Add a configurable generative AI provider for richer semantic extraction and feedback.
+- [x] Add an optional Gemini API provider for evidence-grounded resume analysis with deterministic fallback.
 
 ## Milestone 3 — Job recommendations
 - [x] Seed five synthetic sample job opportunities.
@@ -56,10 +56,10 @@
 - [ ] Add privacy and deployment documentation.
 
 ## Milestone 6 — AI integration and portfolio delivery
-- [ ] Add an optional AI analysis provider with a deterministic fallback.
-- [ ] Add AI-generated, evidence-grounded improvement suggestions.
+- [x] Add an optional Gemini AI analysis provider with a deterministic fallback.
+- [x] Add AI-generated, evidence-grounded improvement suggestions.
 - [ ] Add a review/edit step for extracted resume fields.
-- [ ] Add Docker-based local setup and deployment configuration.
+- [x] Add Docker Compose local demo configuration (not production deployment).
 - [ ] Add demo walkthrough, architecture diagram and portfolio screenshots.
 - [ ] Complete final security, accessibility and regression checks.
 
@@ -75,4 +75,4 @@ A feature is complete only when:
 
 ## Current verification
 
-GitHub Actions runs Maven `clean verify` on Java 17 and a Node.js 20 Vite production build. The existing successful run covers the career APIs, readiness scoring, recommendation matching, resume analysis and frontend build. The latest resume-deletion changes have triggered fresh CI runs; see the pull request checks for their final status.
+GitHub Actions runs Maven `clean verify` on Java 17 and a Node.js 20 Vite production build. The existing successful run covers the career APIs, readiness scoring, recommendation matching, resume analysis and frontend build. The latest changes trigger fresh CI runs; verify the branch checks before treating this milestone as complete. Gemini integration is tested in fallback mode without a live API key; a live provider smoke test still requires a privately configured key.
