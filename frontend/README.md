@@ -4,7 +4,7 @@ React + TypeScript frontend for the SR University Placement Portal.
 
 ## Requirements
 
-- Node.js 22.12 or newer (Vite 8 requirement).
+- Node.js 24.12 or newer (Vite 8 requirement).
 - npm.
 - A Firebase project with Authentication enabled.
 - The Spring Boot backend running locally.

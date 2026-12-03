@@ -150,7 +150,8 @@ export default function App() {
     try {
       await linkWithPopup(user, new GoogleAuthProvider());
       await user.reload();
-      await refreshAccount(user);
+      setUser(auth?.currentUser ?? user);
+      await refreshAccount(auth?.currentUser ?? user);
       setNotice("Google sign-in is now linked to this account. Both sign-in methods keep the same Firebase user ID.");
     } catch (e) { setError(messageOf(e)); }
     finally { setBusy(false); }
@@ -175,6 +176,7 @@ export default function App() {
     try {
       await linkConfirmation.confirm(linkOtp.trim());
       await user.reload();
+      setUser(auth?.currentUser ?? user);
       setLinkConfirmation(null); setLinkOtp("");
       setNotice("Phone number linked successfully. It will sign in to this same account.");
     } catch (e) { setError(messageOf(e)); }

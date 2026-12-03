@@ -80,7 +80,7 @@ Student activation requires the user's verified Firebase email to match the emai
 
 ## Run the frontend
 
-Requirements: Node.js 22.12 or newer and npm.
+Requirements: Node.js 24.12 or newer and npm.
 
     cd frontend
     npm install
