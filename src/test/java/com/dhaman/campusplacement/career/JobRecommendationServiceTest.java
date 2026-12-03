@@ -51,4 +51,21 @@ class JobRecommendationServiceTest {
         assertEquals(0.0, results.get(0).matchScore());
         assertTrue(results.get(0).matchedSkills().isEmpty());
     }
+    @Test
+    void careerInterestsAloneDoNotCountAsDemonstratedSkills() {
+        CareerProfile profile = new CareerProfile(9L, "", "I am interested in Java development",
+                8.0, 0, 0, 0);
+        Job job = new Job("Java Developer", "Example Co", "Remote",
+                "Build backend services using Java.", "3-5 LPA");
+        when(profileRepository.findByCandidateId(9L)).thenReturn(Optional.of(profile));
+        when(jobRepository.findByActiveTrueOrderByCreatedAtDesc()).thenReturn(List.of(job));
+
+        List<JobRecommendationResponse> results =
+                new JobRecommendationService(profileRepository, jobRepository).recommend(9L);
+
+        assertEquals(0.0, results.get(0).matchScore());
+        assertTrue(results.get(0).matchedSkills().isEmpty());
+    }
+
 }
+
