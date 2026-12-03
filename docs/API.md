@@ -139,7 +139,15 @@ Returns `204 No Content`. Clears the stored resume filename, content type, size,
 
 Returns detected skills from a curated skill catalogue, detected resume sections, word count, and improvement suggestions. This is deterministic first-pass extraction from document text, not a generative AI model. The response deliberately omits the raw resume text.
 
-### Run Gemini-assisted resume analysis\n\n`GET /api/v1/career/profiles/{candidateId}/analysis/ai`\n\nUses the configured Gemini model to identify evidence-backed skills, resume sections and actionable suggestions. The backend sends a bounded excerpt of extracted resume text to Google Gemini; the API key is read from the backend-only `GEMINI_API_KEY` environment variable and is never exposed to the browser. The model is instructed to treat resume content as untrusted data and not to invent qualifications.\n\nIf the key is not configured or the provider request/response fails, the endpoint returns the deterministic analysis instead and identifies the fallback in `analysisMethod` and `note`. The response schema is the same as the deterministic analysis endpoint. Review all AI output for accuracy. Do not send real personal resumes unless the user has consented to the third-party processing and the applicable privacy requirements have been addressed.\n\n### Get profile readiness score
+### Run Gemini-assisted resume analysis
+
+`GET /api/v1/career/profiles/{candidateId}/analysis/ai`
+
+Uses the configured Gemini model to identify evidence-backed skills, resume sections and actionable suggestions. The backend sends a bounded excerpt of extracted resume text to Google Gemini; the API key is read from the backend-only `GEMINI_API_KEY` environment variable and is never exposed to the browser. The model is instructed to treat resume content as untrusted data and not to invent qualifications.
+
+If the key is not configured or the provider request/response fails, the endpoint returns the deterministic analysis instead and identifies the fallback in `analysisMethod` and `note`. The response schema is the same as the deterministic analysis endpoint. Review all AI output for accuracy. Do not send real personal resumes unless the user has consented to the third-party processing and the applicable privacy requirements have been addressed.
+
+### Get profile readiness score
 
 `GET /api/v1/career/profiles/{candidateId}/score`
 
