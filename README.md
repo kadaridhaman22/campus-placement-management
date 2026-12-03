@@ -152,4 +152,5 @@ This is a portfolio demo, not a production service. Authentication and ownership
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database notes](docs/DATABASE.md)
 - [Development roadmap](docs/ROADMAP.md)
+- [Local demo walkthrough](docs/DEMO_GUIDE.md)
 - [Postman collection](postman/Campus-Placement-Management.postman_collection.json)
