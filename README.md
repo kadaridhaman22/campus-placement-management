@@ -1,180 +1,164 @@
 # SR University Placement Portal
 
-A campus recruitment platform for **SR University**, starting with a Java 17 and Spring Boot REST API. The portal is intended to support student placement profiles, recruiter job listings, applications and placement workflows.
+A campus recruitment platform for **SR University**. The repository contains a Java 17 / Spring Boot backend and a React + TypeScript web application for students, recruiters and the placement office.
 
-> **Current implementation status:** The repository contains a backend MVP for candidate profiles, jobs and applications. H2 remains the default local/test database. An opt-in MySQL profile and the first Flyway schema migration are now included. Authentication, recruiter accounts and the web frontend are not implemented yet.
+## Implemented capabilities
 
-## Product direction
+### Backend
+- Candidate profiles, job listings and application workflow.
+- Firebase ID-token validation using the Firebase public JWK set.
+- Database-backed portal roles: STUDENT, RECRUITER and PLACEMENT_OFFICER.
+- Student activation against a placement-office-managed SRU registry, requiring a verified email match.
+- Firebase UID-to-candidate profile linking.
+- Authenticated student profile and application endpoints.
+- Recruiter company provisioning and recruiter-owned vacancies.
+- Recruiters can read applicants and update application statuses only for their own vacancies.
+- Placement officers can manage student registry and provision recruiter accounts.
+- H2 local profiles and opt-in MySQL + Flyway migrations.
 
-The target system is a role-based placement portal for:
-- **Students:** maintain placement profiles, browse eligible opportunities and track applications.
-- **Recruiters:** publish openings and review applicants.
-- **Placement administrators:** manage student placement activity, recruiter access and placement reporting.
+### Web application
+- Google sign-in and SMS phone OTP sign-in using Firebase Authentication.
+- Link Google and phone sign-in to one Firebase identity.
+- Student onboarding, dashboard, opportunity search, apply flow, application tracker and profile.
+- Recruiter dashboard, vacancy creation, vacancy management and applicant review.
+- Placement officer dashboard, approved student registry and recruiter provisioning.
 
-These are target capabilities, not claims that every role or screen is already implemented.
+The frontend is source-complete for the current API milestone, but still needs configuration with a real Firebase project and a deployed backend before real users can sign in.
 
-## Implemented backend features
+## Technology
 
-- Java 17, Spring Boot 3.5.0 and Maven.
-- REST API using controller, service, repository and entity layers.
-- Candidate profile create, list, retrieve and update endpoints.
-- Job create, list, retrieve, update and close endpoints.
-- Application submission and lists by candidate or job.
-- Duplicate candidate/job application prevention.
-- Application status workflow with validated transitions.
-- Request validation and structured JSON error responses.
-- Spring Data JPA with an H2 in-memory development database.
-- Optional, clearly labelled fictional demo vacancies for local demonstrations.
-- GitHub Actions CI running Maven `clean verify` on the main and SRU development branches.
+| Layer | Technology |
+|---|---|
+| Backend | Java 17, Spring Boot 3.5, Spring Security |
+| Authentication | Firebase Authentication ID tokens |
+| Persistence | Spring Data JPA |
+| Local development | H2 |
+| Persistent database | MySQL |
+| Schema migrations | Flyway |
+| Frontend | React 19, TypeScript, Vite 8 |
+| CI | GitHub Actions — Maven verify and frontend type-check/build |
 
-## MySQL profile and migrations
+## Important security profiles
 
-MySQL is supported as an opt-in deployment profile. The default H2 configuration remains unchanged for local development and CI.
+The default profile uses H2 and permits unauthenticated requests for local API exercises. It is **not safe to expose publicly** and must not be used with real student records.
 
-1. Create a MySQL database (or allow the configured URL to create it).
-2. Set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` as environment variables.
-3. Activate the profile with `SPRING_PROFILES_ACTIVE=mysql`.
-4. Start the application with `mvn spring-boot:run`.
+Use the Firebase profile for local testing of the authentication and role boundary:
 
-The MySQL profile enables Flyway and runs versioned scripts from `src/main/resources/db/migration`. Hibernate uses `validate` rather than creating or altering production tables. The first migration creates the existing candidates, jobs and job_applications schema. Credentials must never be committed to the repository.
+    export SPRING_PROFILES_ACTIVE=firebase
+    export FIREBASE_PROJECT_ID='your-firebase-project-id'
+    export APP_SECURITY_BOOTSTRAP_PLACEMENT_OFFICER_UIDS='first-placement-officer-firebase-uid'
+    mvn spring-boot:run
 
-Example (Linux/macOS shell):
+The configured Firebase UID becomes the first Placement Officer trust root. Keep it in the runtime environment, never in source control. Once the placement officer is established, subsequent roles are looked up from the portal database.
 
-```bash
-export SPRING_PROFILES_ACTIVE=mysql
-export DB_URL='jdbc:mysql://localhost:3306/sru_placement?createDatabaseIfNotExist=true&serverTimezone=UTC'
-export DB_USERNAME='your_mysql_user'
-export DB_PASSWORD='your_password'
-mvn spring-boot:run
-```
+For a persistent MySQL deployment, activate the mysql profile and set DB_URL, DB_USERNAME, DB_PASSWORD, FIREBASE_PROJECT_ID and APP_SECURITY_BOOTSTRAP_PLACEMENT_OFFICER_UIDS. Flyway applies V1 and V2 migrations. Hibernate validates the schema rather than modifying it.
 
-## Demo data notice
+Example:
 
-When `app.demo-data.enabled=true`, the application inserts three **fictional demonstration opportunities** only when the jobs table is empty. They are not real vacancies, employers, salary offers or SR University placement announcements. The descriptions and salary ranges are explicitly illustrative.
+    export SPRING_PROFILES_ACTIVE=mysql
+    export DB_URL='jdbc:mysql://localhost:3306/sru_placement?createDatabaseIfNotExist=true&serverTimezone=UTC'
+    export DB_USERNAME='your_mysql_user'
+    export DB_PASSWORD='your_password'
+    export FIREBASE_PROJECT_ID='your-firebase-project-id'
+    export APP_SECURITY_BOOTSTRAP_PLACEMENT_OFFICER_UIDS='first-placement-officer-firebase-uid'
+    mvn spring-boot:run
 
-Disable this feature in any non-demo environment with:
+A live MySQL instance is not provisioned by this repository; the MySQL migration path still needs an integration run against a configured database before production use.
 
-```properties
-app.demo-data.enabled=false
-```
+## Firebase web setup
 
-The MySQL profile disables demo data by default.
+1. Create a Firebase project and register a Web App.
+2. In Firebase Authentication, enable Google and Phone sign-in.
+3. Add the deployment domain (and localhost for development) to the authorised domains.
+4. Copy frontend/.env.example to frontend/.env.local.
+5. Set the Firebase Web App API key, auth domain, project ID and app ID in that local file.
+6. Keep service-account JSON and private keys out of the frontend and Git.
 
-## Planned technology stack
+A signed-in user can link the other sign-in provider to the current Firebase user. The backend identifies the account by Firebase UID, not by matching an unverified email address or phone number.
 
-| Layer | Target technology | Status |
-|---|---|---|
-| Backend | Java 17, Spring Boot | MVP implemented |
-| API | Spring Web / REST | MVP implemented |
-| Persistence | Spring Data JPA | Implemented |
-| Local/test database | H2 | Implemented |
-| Production database | MySQL | Profile configured; requires deployment DB |
-| Schema migrations | Flyway | Initial schema migration added |
-| Authentication | Spring Security / verified identity provider | Planned |
-| Frontend | React, TypeScript | Planned |
-| Testing | JUnit 5, Spring Boot Test, MockMvc | Backend tests implemented |
-| CI | GitHub Actions | Configured for main and development branch |
+Student activation requires the user's verified Firebase email to match the email on their approved SRU student-registry record. A phone-only user should link a Google identity with the verified university email before student activation. Phone-only account linking does not bypass student-record verification.
 
-## Current API overview
+## Run the frontend
 
-Base URL: `http://localhost:8080`
+Requirements: Node.js 22.12 or newer and npm.
+
+    cd frontend
+    npm install
+    cp .env.example .env.local
+    # Edit .env.local with Firebase Web App values.
+    npm run dev
+
+The development server runs at http://localhost:5173. The backend must be available at the API URL configured in VITE_API_BASE_URL (defaults to http://localhost:8080).
+
+## Run backend tests
+
+Prerequisites: JDK 17 and Maven 3.9+.
+
+    mvn clean verify
+
+The GitHub Actions workflow runs Maven verification and the frontend TypeScript/production build on pushes to main and the SRU development branch, and on pull requests to main.
+
+## API overview
+
+Base URL: http://localhost:8080
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/v1/health` | Health check |
-| POST | `/api/v1/candidates` | Create candidate |
-| GET | `/api/v1/candidates` | List candidates |
-| GET | `/api/v1/candidates/{id}` | Get candidate |
-| PUT | `/api/v1/candidates/{id}` | Update candidate |
-| POST | `/api/v1/jobs` | Create job |
-| GET | `/api/v1/jobs` | List active jobs |
-| GET | `/api/v1/jobs/{id}` | Get job |
-| PUT | `/api/v1/jobs/{id}` | Update job |
-| PATCH | `/api/v1/jobs/{id}/close` | Close job |
-| POST | `/api/v1/applications` | Apply for job |
-| GET | `/api/v1/applications/candidate/{id}` | List candidate applications |
-| GET | `/api/v1/applications/job/{id}` | List job applicants |
-| PATCH | `/api/v1/applications/{id}/status` | Update application status |
+| GET | /api/v1/health | Public health check |
+| GET | /api/v1/jobs | Public active vacancy listing |
+| GET | /api/v1/jobs/mine | Recruiter-owned vacancy list |
+| POST | /api/v1/auth/register/student | Claim an approved student record |
+| GET | /api/v1/auth/me | Current portal account status |
+| GET / PUT | /api/v1/candidates/me | Student's own profile |
+| POST /api/v1/applications/me | Apply as the authenticated student |
+| GET | /api/v1/applications/me | Student's application history |
+| GET | /api/v1/applications/job/{id} | Applicants for an owned vacancy |
+| PATCH | /api/v1/applications/{id}/status | Update application status |
+| GET / POST | /api/v1/admin/student-registry | Placement officer registry management |
+| POST | /api/v1/admin/recruiters | Provision a recruiter account |
 
-See [docs/API.md](docs/API.md) for request and response examples. Import the [Postman collection](postman/Campus-Placement-Management.postman_collection.json) to exercise the current API.
+Protected routes require Authorization: Bearer <Firebase ID token>. The exact request contracts are in docs/API.md.
 
-## Application workflow
+## Demo data
 
-`APPLIED → UNDER_REVIEW → SHORTLISTED → HIRED`
+Three clearly labelled fictional sample vacancies are seeded only in the local H2 development/Firebase profiles when the jobs table is empty. They are not real employers, openings, salary offers or SRU placement announcements. The MySQL profile disables demo data.
 
-Rejection and withdrawal are also supported where the transition rules permit them. Terminal statuses cannot be changed.
+## Current limitations / deployment prerequisites
 
-## Run the current backend locally
-
-Prerequisites:
-- JDK 17
-- Apache Maven 3.9+
-- Git
-
-Clone and enter the repository:
-
-```bash
-git clone https://github.com/kadaridhaman22/campus-placement-management.git
-cd campus-placement-management
-```
-
-Run the automated tests:
-
-```bash
-mvn clean verify
-```
-
-Start the API:
-
-```bash
-mvn spring-boot:run
-```
-
-Check the health endpoint:
-
-```bash
-curl http://localhost:8080/api/v1/health
-```
-
-The default development profile uses an H2 in-memory database. Data resets when the application stops.
+- A real Firebase project must be configured (Google and Phone sign-in methods, authorised domains, project ID and client app values).
+- The first placement officer's Firebase UID must be supplied securely as an environment variable.
+- The approved SRU student registry must be populated by an authorised placement officer using verified university records.
+- MySQL and Flyway migrations need a live-database integration verification.
+- No production frontend/backend deployment is configured.
+- Resume/CV upload, notifications, advanced eligibility rules, job deadlines, pagination/report exports and audit history remain future milestones.
+- The default development profile is deliberately unauthenticated; use the firebase or mysql profile for authentication-boundary testing.
 
 ## Repository structure
 
-```text
-src/main/java/com/dhaman/campusplacement/
-├── application/   # Application entity, status, API, service and repository
-├── candidate/     # Candidate profile CRUD API and persistence
-├── common/        # Shared exceptions and API error handling
-├── config/        # Local demo data configuration
-├── health/        # Health endpoint
-└── job/           # Job API and persistence
-
-src/main/resources/
-├── application.properties
-├── application-mysql.properties
-└── db/migration/  # Versioned Flyway schema migrations
-```
-
-## Development roadmap
-
-1. Add authentication, account linking and role-based access for students, recruiters and placement administrators.
-2. Add recruiter profiles, job ownership and student profile extensions.
-3. Harden APIs with pagination, filtering, validation and audit history.
-4. Build the responsive React + TypeScript portal with role-specific dashboards.
-5. Add end-to-end tests, deployment configuration and operational documentation.
-
-## Security and data notice
-
-The current MVP has no authentication, role checks or ownership enforcement. Do not deploy it publicly with real student, recruiter or placement data until these controls, privacy safeguards and production database configuration are implemented and tested. Never commit passwords, API keys, signing secrets or real student data.
+    src/main/java/com/dhaman/campusplacement/
+      application/   Application entity, status, API, service and repository
+      candidate/     Candidate profile API and persistence
+      common/        Shared errors and exception handling
+      config/        Local demo data
+      health/        Health endpoint
+      job/           Job API and persistence
+      security/      Firebase JWT validation, roles, student registry and admin APIs
+    src/main/resources/
+      application.properties
+      application-firebase.properties
+      application-mysql.properties
+      db/migration/  Flyway schema migrations
+    frontend/
+      src/           React application, Firebase client, API client and styles
+      .env.example   Firebase browser configuration template
+    docs/            API, architecture, database, features and roadmap
 
 ## Documentation
 
-- [Feature requirements](docs/FEATURES.md)
-- [Architecture overview](docs/ARCHITECTURE.md)
-- [Database design](docs/DATABASE.md)
-- [REST API reference](docs/API.md)
-- [Development roadmap](docs/ROADMAP.md)
+- docs/API.md — endpoint contracts, authentication and workflow.
+- docs/ARCHITECTURE.md — backend and frontend architecture.
+- docs/DATABASE.md — entity model and migration notes.
+- docs/FEATURES.md — product behaviour and acceptance criteria.
+- docs/ROADMAP.md — verified implementation status.
 
-## Project ownership and attribution
-
-This repository is being developed as an original portfolio project. Any third-party code or assets introduced later must retain the applicable licence and attribution notices. A project-wide open-source licence has not yet been selected.
+This is an original portfolio project. Third-party code and assets added later must retain their applicable licence and attribution. A project-wide licence has not yet been selected.

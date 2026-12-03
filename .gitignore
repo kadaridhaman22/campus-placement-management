@@ -1,11 +1,13 @@
-# Maven
+# Maven / Java
 target/
-!.mvn/wrapper/maven-wrapper.jar
-
-# Java
 *.class
 *.log
 hs_err_pid*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
 
 # IDEs and editors
 .idea/
@@ -19,6 +21,7 @@ hs_err_pid*
 .env
 .env.*
 !.env.example
+!frontend/.env.example
 application-local.properties
 
 # Operating systems

@@ -33,6 +33,7 @@ public class SecurityConfiguration {
  SecurityFilterChain firebaseSecurityFilterChain(HttpSecurity http,JwtAuthenticationConverter converter)throws Exception{
   http.csrf(AbstractHttpConfigurer::disable).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).authorizeHttpRequests(a->a
    .requestMatchers("/api/v1/health").permitAll()
+   .requestMatchers(HttpMethod.GET,"/api/v1/jobs/mine").hasAnyAuthority("ROLE_RECRUITER","ROLE_PLACEMENT_OFFICER")
    .requestMatchers(HttpMethod.GET,"/api/v1/jobs","/api/v1/jobs/**").permitAll()
    .requestMatchers("/api/v1/auth/**").authenticated()
    .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_PLACEMENT_OFFICER")

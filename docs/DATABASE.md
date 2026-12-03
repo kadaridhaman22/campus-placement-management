@@ -1,93 +1,100 @@
 # Database Design
 
-**Status:** Candidate, job and application tables are implemented with JPA. H2 remains the default for development and tests. An opt-in MySQL profile and Flyway V1 migration are included.
+**Status:** JPA entities and Flyway V1/V2 migrations are present. H2 is used for local/test profiles; the MySQL profile enables migrations and schema validation. Live MySQL integration has not yet been run.
 
-## 1. Implemented entities
+## Tables
 
 ### candidates
-
-| Column | Java field | Notes |
-|---|---|---|
-| id | id | Generated primary key |
-| full_name | fullName | Required, max 120 characters |
-| email | email | Required, unique, max 180 characters |
-| phone | phone | Optional, max 30 characters |
-| graduation_year | graduationYear | Optional |
+| Column | Notes |
+|---|---|
+| id | Generated primary key |
+| full_name | Required, max 120 |
+| email | Required, unique, max 180 |
+| phone | Optional, max 30 |
+| graduation_year | Optional |
+| firebase_uid | Nullable unique Firebase identity link (V2) |
 
 ### jobs
-
-| Column | Java field | Notes |
-|---|---|---|
-| id | id | Generated primary key |
-| title | title | Required, max 120 characters |
-| company | company | Required, max 120 characters |
-| location | location | Required, max 120 characters |
-| description | description | Required, max 4000 characters |
-| salary_range | salaryRange | Optional, max 100 characters |
-| active | active | Defaults to true |
-| created_at | createdAt | Set when the record is created |
+| Column | Notes |
+|---|---|
+| id | Generated primary key |
+| title | Required, max 120 |
+| company | Required, max 120 |
+| location | Required, max 120 |
+| description | Required, max 4000 |
+| salary_range | Optional, max 100 |
+| active | Defaults to true |
+| created_at | Set at persistence time |
+| created_by_firebase_uid | Nullable owner UID (V2) |
 
 ### job_applications
+| Column | Notes |
+|---|---|
+| id | Generated primary key |
+| candidate_id | Required foreign key to candidates |
+| job_id | Required foreign key to jobs |
+| status | Enum stored as text; defaults to APPLIED |
+| applied_at | Set at persistence time |
 
-| Column | Java field | Notes |
-|---|---|---|
-| id | id | Generated primary key |
-| candidate_id | candidate | Required many-to-one relation to candidates |
-| job_id | job | Required many-to-one relation to jobs |
-| status | status | Enum stored as text; defaults to APPLIED |
-| applied_at | appliedAt | Set when the record is created |
+A composite unique constraint prevents the same candidate from applying to the same job more than once.
 
-## 2. Relationships
+### portal_users (V2)
+Stores activated portal identities:
+- firebase_uid — required unique Firebase UID.
+- email — optional identity email.
+- display_name — required display name.
+- role — STUDENT, RECRUITER or PLACEMENT_OFFICER.
+- company_name — used for recruiter accounts.
+- active — can disable portal access.
+- created_at — account creation time.
 
-```text
-candidates (1) -------- (many) job_applications
-jobs       (1) -------- (many) job_applications
-```
+### student_registry (V2)
+Stores the approved list of eligible SRU students:
+- student_number — unique approved student identifier.
+- full_name — official student name.
+- university_email — unique verified university email.
+- graduation_year — recorded graduation year.
+- active — registry eligibility flag.
+- claimed_by_firebase_uid — nullable unique Firebase UID that claimed the row.
+- created_at — registry record creation time.
 
-- One candidate can submit applications to multiple jobs.
-- One job can receive applications from multiple candidates.
-- Each application belongs to exactly one candidate and one job.
+## Relationships
 
-## 3. Implemented integrity rules
+    candidates (1) -------- (many) job_applications
+    jobs       (1) -------- (many) job_applications
 
-- Candidate email is unique.
-- A candidate can apply to a given job only once; a composite unique constraint protects the pair.
-- Applications require an existing candidate and an existing job.
-- New applications are accepted only while a job is active.
-- Application status changes are checked by the service layer.
+Student identity links through candidates.firebase_uid and portal_users.firebase_uid. Registry ownership is retained in student_registry.claimed_by_firebase_uid. Recruiter ownership is stored on jobs.created_by_firebase_uid.
 
-## 4. H2 development and test database
+## Migrations
 
-The default application configuration uses an H2 in-memory database:
+V1__create_placement_schema.sql creates candidates, jobs and job_applications, including the original relationships, unique constraints and indexes.
 
-- Database URL: `jdbc:h2:mem:placementdb`
-- Hibernate schema mode: `create-drop`
-- Flyway is disabled for this profile.
-- Tables are generated from JPA entities when the application starts.
-- Data is lost when the application stops.
+V2__add_firebase_accounts_and_student_registry.sql:
+- Adds candidates.firebase_uid with a unique index.
+- Adds jobs.created_by_firebase_uid and an owner index.
+- Creates portal_users and student_registry, including unique identity and student-number constraints.
 
-## 5. MySQL profile and Flyway
+For shared databases, add a new versioned migration rather than editing an already-applied migration.
 
-Activate the MySQL profile with `SPRING_PROFILES_ACTIVE=mysql`. Configure:
+## Runtime database profiles
 
-- `DB_URL`: JDBC URL (defaults to local `sru_placement` database).
-- `DB_USERNAME`: database user.
-- `DB_PASSWORD`: database password.
+### H2
+- In-memory: jdbc:h2:mem:placementdb.
+- Hibernate schema mode create-drop.
+- Flyway disabled.
+- Data resets on application restart.
+- Used for local exercises and automated tests.
 
-The MySQL profile:
-- Uses the MySQL Connector/J driver.
-- Enables Flyway migrations from `classpath:db/migration`.
-- Uses Hibernate `ddl-auto=validate` so Hibernate checks the schema without modifying it.
-- Disables fictional demo vacancy seeding by default.
+### MySQL
+Activate with SPRING_PROFILES_ACTIVE=mysql.
+Set DB_URL, DB_USERNAME and DB_PASSWORD in the environment.
+Flyway runs from classpath:db/migration.
+Hibernate uses ddl-auto=validate.
+Demo vacancy data is disabled.
 
-Migration `V1__create_placement_schema.sql` creates the candidates, jobs and job_applications tables, unique constraints, foreign keys and query-supporting indexes. Future schema changes must be added as new versioned migration files; do not edit a migration after it has been applied to a shared database.
+### Firebase + H2
+Activate with SPRING_PROFILES_ACTIVE=firebase and set FIREBASE_PROJECT_ID. This uses the H2 datasource while enabling Firebase JWT validation and role checks.
 
-## 6. Planned production model
+## Data protection
 
-The next persistence phase will:
-- Introduce user accounts and candidate/recruiter roles.
-- Add recruiter ownership to job listings.
-- Add audit timestamps and indexes based on actual query patterns.
-- Extend candidate profiles with verified SRU student registry details.
-
-The current simplified candidate entity is not an authenticated user account. Authentication and role enforcement are not implemented.
+Real university student information must only be stored in a properly secured deployment with access controls, encrypted transport, controlled backups, retention rules and authorised operator access. Do not commit real registry data or export student records into public examples.

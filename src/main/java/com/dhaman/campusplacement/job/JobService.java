@@ -18,6 +18,7 @@ public class JobService {
   return JobResponse.from(jobs.save(new Job(request.title(),company,request.location(),request.description(),request.salaryRange(),uid)));
  }
  @Transactional(readOnly=true) public List<JobResponse> findAll(boolean activeOnly){List<Job> result=activeOnly?jobs.findByActiveTrueOrderByCreatedAtDesc():jobs.findAll();return result.stream().map(JobResponse::from).toList();}
+ @Transactional(readOnly=true) public List<JobResponse> findOwnedByFirebaseUser(String uid){return jobs.findByCreatedByFirebaseUidOrderByCreatedAtDesc(uid).stream().map(JobResponse::from).toList();}
  @Transactional(readOnly=true) public JobResponse findById(Long id){return JobResponse.from(getJob(id));}
  public JobResponse update(Long id,JobRequest request){Job job=getJob(id);job.update(request.title(),request.company(),request.location(),request.description(),request.salaryRange());return JobResponse.from(jobs.save(job));}
  public JobResponse update(Long id,JobRequest request,String uid,boolean officer){Job job=getJob(id);ensureOwnerOrOfficer(job,uid,officer);String company=officer?request.company():job.getCompany();job.update(request.title(),company,request.location(),request.description(),request.salaryRange());return JobResponse.from(jobs.save(job));}

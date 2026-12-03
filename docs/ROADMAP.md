@@ -1,103 +1,90 @@
 # Development Roadmap
 
 **Project:** SR University Placement Portal  
-**Status:** Backend MVP implemented; MySQL profile and initial Flyway schema added. Authentication and frontend remain outstanding.
+**Status:** Backend identity, registry, roles and core student/recruiter workflows implemented on the development branch. React frontend source added. Full Firebase project configuration, live MySQL verification, frontend integration build and deployment remain.
 
-Work is completed milestone by milestone. A feature is marked complete only after implementation and relevant verification.
+A feature is complete only when implemented and relevant automated checks pass.
 
 ## Milestone 0 — Repository foundation
-- [x] Establish project overview and scope.
-- [x] Document planned features.
-- [x] Document proposed architecture.
-- [x] Document initial database model.
-- [x] Create an incremental development roadmap.
-- [x] Add project build configuration and source package structure.
-- [x] Add ignore rules for generated files, IDE settings, and local secrets.
+- [x] Establish project overview, scope and documentation.
+- [x] Configure Java 17 / Spring Boot Maven build.
+- [x] Add ignore rules for local secrets and generated files.
 
-## Milestone 1 — Spring Boot application
-- [x] Create a Java 17 Spring Boot Maven application.
-- [x] Add application entry point and safe defaults.
-- [x] Add a basic health endpoint and automated test.
-- [x] Add GitHub Actions workflow for Maven verification.
-- [x] Configure CI to run on pushes to main and the SRU development branch, and on pull requests to main.
-- [x] Verify the latest development-branch workflow run (successful on 2026-12-03).
+## Milestone 1 — Backend foundation
+- [x] Health endpoint and automated test.
+- [x] Spring Web, validation and JPA.
+- [x] GitHub Actions workflow for backend verification.
 
-## Milestone 2 — Persistence and domain model
-- [x] Add Spring Data JPA.
-- [x] Configure H2 in-memory database for development and CI.
-- [x] Implement candidate, job and job-application entities.
-- [x] Implement repositories and relationships.
-- [x] Add unique email and candidate/job application constraints.
-- [x] Test persistence through API integration tests.
-- [x] Add optional, clearly labelled fictional demo opportunities and a focused seed-data test.
-- [x] Add MySQL driver and environment-based MySQL profile.
-- [x] Add initial Flyway migration for candidate, job and application tables.
-- [ ] Verify the MySQL profile against a live MySQL instance.
+## Milestone 2 — Domain and persistence
+- [x] Candidate, job and job-application entities and repositories.
+- [x] Duplicate email and application prevention.
+- [x] Application status transition rules.
+- [x] H2 development/test profile.
+- [x] MySQL configuration and Flyway V1 schema migration.
+- [x] Flyway V2 account, student registry and ownership columns.
+- [ ] Verify migrations against live MySQL.
 
-## Milestone 3 — Candidate and job management
-- [x] Create, list, retrieve and update candidate profiles.
-- [x] Enforce unique candidate email.
-- [x] Create, list, retrieve and update job listings.
-- [x] Close jobs and prevent new applications to closed jobs.
-- [ ] Add job search, filters, sorting and pagination.
-- [ ] Add recruiter ownership of job listings.
+## Milestone 3 — Authentication and authorisation
+- [x] Spring Security resource-server integration.
+- [x] Firebase ID-token JWT validation (signature, issuer, audience, subject and auth_time).
+- [x] Persistent STUDENT, RECRUITER and PLACEMENT_OFFICER roles.
+- [x] Configurable bootstrap placement-officer UID.
+- [x] Student record claim requiring verified email match.
+- [x] Candidate profile linking via Firebase UID.
+- [x] Recruiter provisioning controlled by placement officer.
+- [x] Student self-profile and application endpoints.
+- [x] Recruiter ownership checks for vacancies and applicant workflows.
+- [x] Tests for verified student onboarding and protected admin routes.
+- [ ] Configure real Firebase client project and authorised domains.
+- [ ] Add invitation/approval flow for recruiters.
+- [ ] Add token revocation checks and further security hardening.
 
-## Milestone 4 — Applications
-- [x] Submit an application.
-- [x] Prevent duplicate applications at service and database levels.
-- [x] List applications by candidate.
-- [x] List applicants by job.
-- [x] Implement permitted application status transitions.
-- [x] Reject invalid transitions from terminal statuses.
-- [ ] Add candidate withdrawal endpoint with ownership checks.
-- [ ] Add cover letter and CV/document support.
+## Milestone 4 — Frontend
+- [x] Create React + TypeScript + Vite application structure.
+- [x] Add Firebase Google and phone OTP sign-in screens.
+- [x] Add provider linking controls so both methods can share one Firebase UID.
+- [x] Add student onboarding and role-specific dashboard views.
+- [x] Add vacancy search, student application tracker, recruiter posting/applicant views, placement registry screens.
+- [ ] Verify the frontend TypeScript and production build in CI.
+- [ ] Configure Firebase Web App environment and test end-to-end sign-in.
+- [ ] Add accessibility and mobile-browser testing.
 
-## Milestone 5 — Authentication and authorisation
-- [ ] Implement verified identity sign-in (Google and mobile OTP provider integration).
-- [ ] Link multiple verified sign-in methods to one identity-provider account.
-- [ ] Verify student registration against a placement-office-approved SRU student registry.
-- [ ] Provision recruiter and placement-officer roles through controlled approval, never public self-selection.
-- [ ] Enforce role and resource ownership on profile, job and application routes.
-- [ ] Test unauthenticated, forbidden and authorised requests.
+## Milestone 5 — Placement product features
+- [ ] Add eligibility rules and student/job criteria.
+- [ ] Add job application deadlines and status timeline/audit history.
+- [ ] Add resume upload with file type, size, malware and storage controls.
+- [ ] Add notifications for application/status changes.
+- [ ] Add placement analytics and downloadable reports.
+- [ ] Add search filters, sorting and bounded pagination.
 
-## Milestone 6 — Frontend and user experience
-- [ ] Build a responsive React + TypeScript application.
-- [ ] Build student dashboard, profile, opportunities and application tracking.
-- [ ] Build recruiter dashboard, job publishing and applicant review.
-- [ ] Build placement-office dashboard, student registry, approvals and reports.
-- [ ] Add accessible loading, empty, validation and error states.
+## Milestone 6 — Delivery and operations
+- [x] Document backend, database, API and frontend setup.
+- [x] Separate local development, Firebase H2 and MySQL profiles.
+- [ ] Run the complete CI pipeline with backend and frontend jobs.
+- [ ] Verify the MySQL migration path using a real MySQL service.
+- [ ] Deploy backend and frontend with HTTPS and secret management.
+- [ ] Add monitoring, backup, retention and privacy processes.
+- [ ] Complete security review before using real student information.
 
-## Milestone 7 — Quality and delivery
-- [x] Standardise validation, not-found, duplicate and workflow error responses.
-- [x] Add REST API documentation.
-- [x] Add integration tests for the core candidate-to-hire workflow.
-- [x] Configure GitHub Actions for the development branch and main.
-- [x] Verify the latest development-branch CI run.
-- [ ] Add API pagination and broader edge-case coverage.
-- [ ] Review security, privacy and production configuration.
-- [ ] Add deployment instructions and operational health checks.
+## Current status snapshot
+
+| Component | Status |
+|---|---|
+| Candidate/job/application backend | Implemented |
+| Firebase JWT validation | Implemented; real project config pending |
+| Portal roles and route authorisation | Implemented |
+| Student registry and verified onboarding | Implemented |
+| Recruiter ownership and applicant workflow | Implemented |
+| React role-specific screens | Source added; CI build pending |
+| Firebase Google / phone client | Source added; Firebase project setup pending |
+| MySQL + Flyway | Migrations added; live MySQL test pending |
+| Resume, notifications and reports | Planned |
+| Deployment and production hardening | Planned |
 
 ## Definition of done
 
-A feature is complete only when:
-1. Its behaviour is implemented.
-2. Inputs and permissions are validated.
-3. Relevant automated tests exist and pass.
-4. API documentation is updated.
-5. No credentials or secrets are committed.
-6. The feature status is accurately reflected in the README.
-
-## Current progress snapshot
-
-| Area | Status |
-|---|---|
-| Repository foundation | Complete |
-| Spring Boot API and core domain | Implemented |
-| Candidate, job and application APIs | Implemented |
-| Demo vacancy seed data | Implemented; focused test added |
-| Development-branch CI | Latest run passed |
-| H2 development database | Implemented |
-| MySQL profile and initial Flyway migration | Added; live MySQL verification pending |
-| Authentication and role enforcement | Not implemented |
-| React frontend and dashboards | Not implemented |
-| Production deployment and hardening | Not implemented |
+1. Behaviour implemented and documented.
+2. Permission and ownership rules enforced server-side.
+3. Relevant automated tests pass.
+4. No credentials or real student records are committed.
+5. CI and environment-specific configuration are verified.

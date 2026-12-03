@@ -1,156 +1,180 @@
 # REST API Reference
 
-**Base URL:** `http://localhost:8080`  
-**API prefix:** `/api/v1`
+Base URL: http://localhost:8080  
+API prefix: /api/v1
 
-The endpoints below are implemented in the current development MVP. There is no authentication or role-based authorisation yet. Do not deploy this API publicly with real candidate data until access control, privacy controls, and production database configuration are implemented.
+## Authentication
 
-## Health
+Protected endpoints require:
 
-### Check application health
+    Authorization: Bearer <Firebase ID token>
 
-`GET /api/v1/health`
+The token must be an ID token issued by the configured Firebase project. The backend validates its signature, issuer, audience, subject and authentication time. The Firebase UID (token subject) is the stable account identifier. Roles are resolved server-side from portal_users; clients cannot choose their own role.
 
-Example response:
+The default H2 development profile permits unauthenticated requests for the original API exercises. Do not expose it publicly. Use the firebase profile for H2 + Firebase/JWT/RBAC testing, or mysql for the persistent database profile.
 
-```json
-{"status":"UP"}
-```
+## Public endpoints
 
-## Jobs
+### GET /api/v1/health
+Returns application status.
 
-### Create a job
+### GET /api/v1/jobs
+Lists active vacancies. Use ?activeOnly=false to include closed vacancies (authenticated placement officers should use this for administration).
 
-`POST /api/v1/jobs`
+### GET /api/v1/jobs/{jobId}
+Returns a single vacancy.
 
-Request:
+## Identity and registration
 
-```json
-{
-  "title": "Junior Java Developer",
-  "company": "Example Technologies",
-  "location": "Hyderabad",
-  "description": "Entry-level Java backend role.",
-  "salaryRange": "3-5 LPA"
-}
-```
+### GET /api/v1/auth/me
+Requires a valid Firebase ID token. Returns whether the Firebase UID has an activated portal account and, when registered, the name, email, role and recruiter company.
 
-Returns `201 Created` and the created job.
+Example response for a signed-in identity that has not completed portal onboarding:
 
-### List jobs
+    {
+      "registered": false,
+      "displayName": null,
+      "email": "student@sru.edu.in",
+      "role": null,
+      "companyName": null
+    }
 
-`GET /api/v1/jobs`
-
-By default, only active jobs are returned. Use `?activeOnly=false` to include closed jobs.
-
-### Get a job
-
-`GET /api/v1/jobs/{jobId}`
-
-### Update a job
-
-`PUT /api/v1/jobs/{jobId}`
-
-Uses the same JSON request body as job creation.
-
-### Close a job
-
-`PATCH /api/v1/jobs/{jobId}/close`
-
-Closing a job makes it inactive and prevents new applications. Existing applications remain stored.
-
-## Candidates
-
-### Create a candidate profile
-
-`POST /api/v1/candidates`
+### POST /api/v1/auth/register/student
+Requires authentication. Student role is assigned by the server only after the supplied student number matches an active registry record and the Firebase token contains a verified email that matches the registry's university email.
 
 Request:
 
-```json
-{
-  "fullName": "Aarav Sharma",
-  "email": "aarav@example.com",
-  "phone": "9000000000",
-  "graduationYear": 2026
-}
-```
+    { "studentNumber": "SRU000000" }
 
-Email addresses must be unique. Returns `201 Created`.
+Returns 201 with the newly activated portal account. The same Firebase UID cannot claim another student's record, and an already-claimed record cannot be claimed by a different UID.
 
-### List candidates
+## Student profile
 
-`GET /api/v1/candidates`
+### GET /api/v1/candidates/me
+Requires STUDENT role. Returns only the candidate profile linked to the current Firebase UID.
 
-### Get a candidate
+### PUT /api/v1/candidates/me
+Requires STUDENT role. Updates the current student's profile. The verified login email cannot be changed through this endpoint.
 
-`GET /api/v1/candidates/{candidateId}`
+Example request:
 
-### Update a candidate
+    {
+      "fullName": "Student Name",
+      "email": "student@sru.edu.in",
+      "phone": "+919000000000",
+      "graduationYear": 2026
+    }
 
-`PUT /api/v1/candidates/{candidateId}`
+Legacy candidate ID endpoints are restricted to placement officers in the Firebase profile.
 
-Uses the same request fields as candidate creation. The email must remain unique.
+## Jobs and recruiters
+
+### GET /api/v1/jobs/mine
+Requires RECRUITER or PLACEMENT_OFFICER. Returns job listings created by the current Firebase UID.
+
+### POST /api/v1/jobs
+Requires RECRUITER or PLACEMENT_OFFICER.
+
+Request:
+
+    {
+      "title": "Graduate Software Engineer",
+      "company": "Company name",
+      "location": "Hyderabad",
+      "description": "Role responsibilities and skills.",
+      "salaryRange": "5-7 LPA"
+    }
+
+For recruiters, the company is taken from the approved recruiter account rather than trusting the submitted company field. A placement officer can specify the company.
+
+### PUT /api/v1/jobs/{jobId}
+Requires RECRUITER or PLACEMENT_OFFICER. Recruiters can update only their own vacancies and cannot change the approved company name.
+
+### PATCH /api/v1/jobs/{jobId}/close
+Requires RECRUITER or PLACEMENT_OFFICER. Recruiters can close only their own vacancies.
+
+### POST /api/v1/admin/recruiters
+Requires PLACEMENT_OFFICER. Provisions a recruiter using a Firebase UID that has been verified by the placement office.
+
+Request:
+
+    {
+      "firebaseUid": "firebase-user-uid",
+      "email": "recruiter@company.example",
+      "displayName": "Recruiter Name",
+      "companyName": "Approved Company"
+    }
 
 ## Applications
 
-### Apply for a job
-
-`POST /api/v1/applications`
-
-Request:
-
-```json
-{
-  "candidateId": 1,
-  "jobId": 1
-}
-```
-
-Returns `201 Created` with initial status `APPLIED`. A candidate cannot apply to the same job more than once. The job must be active.
-
-### List a candidate's applications
-
-`GET /api/v1/applications/candidate/{candidateId}`
-
-### List applicants for a job
-
-`GET /api/v1/applications/job/{jobId}`
-
-### Update application status
-
-`PATCH /api/v1/applications/{applicationId}/status`
+### POST /api/v1/applications/me
+Requires STUDENT role. The candidate is derived from the authenticated Firebase UID; the client supplies only a job ID.
 
 Request:
 
-```json
-{"status":"UNDER_REVIEW"}
-```
+    { "jobId": 1 }
+
+Returns 201 with initial status APPLIED. A student cannot apply twice to the same job, and closed jobs reject new applications.
+
+### GET /api/v1/applications/me
+Requires STUDENT role. Lists the current student's application history only.
+
+### GET /api/v1/applications/job/{jobId}
+Requires RECRUITER or PLACEMENT_OFFICER. A recruiter may list applicants only for a vacancy they own.
+
+### PATCH /api/v1/applications/{applicationId}/status
+Requires RECRUITER or PLACEMENT_OFFICER. Recruiters may update applicants only for their own vacancies.
+
+Request:
+
+    { "status": "UNDER_REVIEW" }
 
 Allowed transitions:
+- APPLIED → UNDER_REVIEW, REJECTED or WITHDRAWN.
+- UNDER_REVIEW → SHORTLISTED or REJECTED.
+- SHORTLISTED → HIRED or REJECTED.
+- HIRED, REJECTED and WITHDRAWN are terminal states.
 
-- `APPLIED` → `UNDER_REVIEW`, `REJECTED`, or `WITHDRAWN`
-- `UNDER_REVIEW` → `SHORTLISTED` or `REJECTED`
-- `SHORTLISTED` → `HIRED` or `REJECTED`
-- `HIRED`, `REJECTED`, and `WITHDRAWN` are terminal states.
+## Placement officer endpoints
 
-## HTTP status codes
+All require PLACEMENT_OFFICER.
+
+### POST /api/v1/admin/student-registry
+Adds an approved student record.
+
+Request:
+
+    {
+      "studentNumber": "SRU000000",
+      "fullName": "Student Name",
+      "universityEmail": "student@sru.edu.in",
+      "graduationYear": 2026
+    }
+
+### GET /api/v1/admin/student-registry
+Lists approved student registry entries, including whether each has been claimed by a Firebase UID. Avoid exporting or sharing this data outside authorised placement operations.
+
+### GET /api/v1/admin/users
+Lists activated portal accounts.
+
+## Error responses
 
 | Status | Meaning |
 |---|---|
 | 200 | Request completed |
 | 201 | Resource created |
-| 400 | Request validation failed |
-| 404 | Requested resource does not exist |
+| 400 | Validation failed |
+| 401 | Missing or invalid authentication |
+| 403 | Authenticated identity lacks the required role or ownership |
+| 404 | Resource not found |
 | 409 | Duplicate resource or invalid workflow transition |
 
-Validation errors include a `fieldErrors` object identifying invalid request fields.
+Validation errors include a fieldErrors object. Error responses should not contain access tokens, secrets or private student data beyond what is necessary to explain the request failure.
 
-## Current limitations
+## Known limitations
 
-- Authentication and role-based permissions are not implemented.
-- Candidate and recruiter ownership is not enforced.
-- H2 in-memory database is used for development; its data resets when the application stops.
-- MySQL and versioned schema migrations are not configured yet.
-- Pagination, search, CV uploads, and cover letters are not implemented.
-- These endpoints are a learning/MVP implementation, not a production-ready recruitment service.
+- Firebase Authentication client configuration and deployment domains must be configured by the project owner.
+- Student activation requires a verified Firebase email matching a registry record; a phone-only identity must link a verified email provider before claiming an SRU record.
+- Recruiter provisioning is manual and placement-office controlled; there is no invitation-email workflow yet.
+- MySQL migration scripts have not yet been exercised against a live MySQL server in CI.
+- Resume uploads, application withdrawal endpoint, notifications, pagination, search filters and reporting exports are not implemented yet.
