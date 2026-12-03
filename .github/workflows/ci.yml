@@ -17,6 +17,26 @@ jobs:
   build:
     name: Build and test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: careerflow
+          POSTGRES_USER: careerflow
+          POSTGRES_PASSWORD: careerflow_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U careerflow -d careerflow"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      RUN_POSTGRES_SMOKE: "true"
+      DATABASE_URL: jdbc:postgresql://localhost:5432/careerflow
+      DATABASE_USERNAME: careerflow
+      DATABASE_PASSWORD: careerflow_test_password
+      SPRING_PROFILES_ACTIVE: prod
 
     steps:
       - name: Check out repository
@@ -29,7 +49,7 @@ jobs:
           java-version: "17"
           cache: maven
 
-      - name: Run backend tests
+      - name: Run backend tests and PostgreSQL migration smoke test
         run: mvn --batch-mode --no-transfer-progress clean verify
 
       - name: Set up Node.js 20
