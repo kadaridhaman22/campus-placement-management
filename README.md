@@ -139,7 +139,6 @@ Not yet implemented:
 - Authentication, secure sessions and user ownership enforcement.
 - Persistent production database, Flyway migrations and deployment configuration.
 - Browser-based end-to-end and accessibility testing.
-- OCR for scanned/image-only resumes and AI-assisted job matching.
 
 ## Security and privacy notes
 
