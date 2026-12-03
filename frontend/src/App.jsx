@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight, Bell, BriefcaseBusiness, Check, ChevronRight, CircleHelp,
   FileText, GraduationCap, LayoutDashboard, Lightbulb, LoaderCircle, LogOut,
-  Menu, Search, ShieldCheck, Sparkles, Target, UploadCloud, UserRound, X
+  Menu, Search, ShieldCheck, Sparkles, Target, Trash2, UploadCloud, UserRound, X
 } from 'lucide-react';
 
 const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
@@ -153,6 +153,22 @@ export default function App() {
         method: 'POST', body
       });
       setMessage(`Resume analysed: ${result.extractedWordCount} words extracted.`);
+      await loadDashboard(candidateId);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const deleteResume = async () => {
+    if (!candidateId) return;
+    setUploading(true);
+    setError('');
+    setMessage('');
+    try {
+      await request(`/api/v1/career/profiles/${candidateId}/resume`, { method: 'DELETE' });
+      setMessage('Your extracted resume data has been deleted. Your student profile is unchanged.');
       await loadDashboard(candidateId);
     } catch (err) {
       setError(err.message);
@@ -349,7 +365,7 @@ export default function App() {
                   <div className="extraction-note"><b>You're in control.</b><p>Resume extraction can make mistakes. Review your profile and correct anything that isn't accurate before relying on the score.</p></div>
                 </div>
               </div>
-              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{careerProfile.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span></div>}
+              {careerProfile?.resumeFileName && <div className="panel uploaded-file"><span className="file-icon"><FileText size={20} /></span><div><b>{careerProfile.resumeFileName}</b><small>Resume uploaded and text extracted</small></div><span className="uploaded-status"><Check size={14} /> Analysed</span><button className="secondary-btn" type="button" onClick={deleteResume} disabled={uploading}><Trash2 size={14} /> Delete resume data</button></div>}
               {resumeAnalysis && <div className="panel analysis-results">
                 <div className="panel-heading"><div><h3>What we found in your resume</h3><p>{resumeAnalysis.extractedWordCount} words · {resumeAnalysis.analysisMethod}</p></div><span className="status-chip">FIRST-PASS ANALYSIS</span></div>
                 <div className="analysis-columns">
