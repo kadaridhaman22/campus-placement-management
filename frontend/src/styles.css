@@ -290,3 +290,18 @@ button:disabled { cursor: not-allowed; opacity: .65; }
   .job-title-wrap h4 { font-size: 10px; }
   .match-score { min-width: 43px; }
 }
+
+.analysis-results { margin-top: 16px; }
+.analysis-results .panel-heading { align-items: center; }
+.analysis-results .status-chip { color: #675bd1; background: #f0efff; border: 0; }
+.analysis-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.analysis-label { display: block; margin-bottom: 10px; color: #657085; font-size: 10px; }
+.analysis-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.analysis-pills > small { color: #9aa3b1; font-size: 9px; }
+.analysis-suggestions { padding: 14px; margin-top: 18px; border-radius: 9px; background: #f8f7ff; }
+.analysis-suggestions > b { color: #6559c8; font-size: 10px; }
+.analysis-suggestions p { margin: 8px 0 0; color: #7e899b; font-size: 9px; line-height: 1.6; }
+.analysis-disclaimer { color: #a0a8b5; font-size: 8px; line-height: 1.6; margin: 12px 0 0; }
+@media (max-width: 600px) {
+  .analysis-columns { grid-template-columns: 1fr; }
+}
