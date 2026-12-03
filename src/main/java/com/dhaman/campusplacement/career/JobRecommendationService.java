@@ -20,7 +20,7 @@ public class JobRecommendationService {
             "html", "css", "git", "github", "linux", "docker", "kubernetes",
             "aws", "azure", "gcp", "rest", "api", "mongodb", "mysql", "postgresql",
             "machine learning", "data analysis", "pandas", "numpy", "tensorflow",
-            "communication", "problem solving", "agile", "testing", " junit"
+            "communication", "problem solving", "agile", "testing", "junit"
     );
 
     private final CareerProfileRepository profileRepository;
