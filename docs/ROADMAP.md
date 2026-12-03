@@ -1,7 +1,7 @@
 # Development Roadmap
 
 **Project:** SR University Placement Portal  
-**Status:** Backend MVP implemented; authentication, production persistence and frontend remain outstanding.
+**Status:** Backend MVP implemented; MySQL profile and initial Flyway schema added. Authentication and frontend remain outstanding.
 
 Work is completed milestone by milestone. A feature is marked complete only after implementation and relevant verification.
 
@@ -20,7 +20,7 @@ Work is completed milestone by milestone. A feature is marked complete only afte
 - [x] Add a basic health endpoint and automated test.
 - [x] Add GitHub Actions workflow for Maven verification.
 - [x] Configure CI to run on pushes to main and the SRU development branch, and on pull requests to main.
-- [ ] Verify the latest development-branch workflow run.
+- [x] Verify the latest development-branch workflow run (successful on 2026-12-03).
 
 ## Milestone 2 — Persistence and domain model
 - [x] Add Spring Data JPA.
@@ -30,8 +30,9 @@ Work is completed milestone by milestone. A feature is marked complete only afte
 - [x] Add unique email and candidate/job application constraints.
 - [x] Test persistence through API integration tests.
 - [x] Add optional, clearly labelled fictional demo opportunities and a focused seed-data test.
-- [ ] Configure MySQL using environment variables.
-- [ ] Add Flyway schema migrations and production database profile.
+- [x] Add MySQL driver and environment-based MySQL profile.
+- [x] Add initial Flyway migration for candidate, job and application tables.
+- [ ] Verify the MySQL profile against a live MySQL instance.
 
 ## Milestone 3 — Candidate and job management
 - [x] Create, list, retrieve and update candidate profiles.
@@ -71,7 +72,7 @@ Work is completed milestone by milestone. A feature is marked complete only afte
 - [x] Add REST API documentation.
 - [x] Add integration tests for the core candidate-to-hire workflow.
 - [x] Configure GitHub Actions for the development branch and main.
-- [ ] Verify the current development-branch CI run.
+- [x] Verify the latest development-branch CI run.
 - [ ] Add API pagination and broader edge-case coverage.
 - [ ] Review security, privacy and production configuration.
 - [ ] Add deployment instructions and operational health checks.
@@ -94,8 +95,9 @@ A feature is complete only when:
 | Spring Boot API and core domain | Implemented |
 | Candidate, job and application APIs | Implemented |
 | Demo vacancy seed data | Implemented; focused test added |
-| Development-branch CI trigger | Configured; run pending |
+| Development-branch CI | Latest run passed |
+| H2 development database | Implemented |
+| MySQL profile and initial Flyway migration | Added; live MySQL verification pending |
 | Authentication and role enforcement | Not implemented |
-| MySQL and Flyway | Not implemented |
 | React frontend and dashboards | Not implemented |
 | Production deployment and hardening | Not implemented |
