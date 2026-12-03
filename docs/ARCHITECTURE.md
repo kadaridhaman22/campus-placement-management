@@ -1,6 +1,6 @@
 # CareerFlow Architecture
 
-**Status:** The portfolio implementation contains a React/Vite student workspace and a Spring Boot REST backend. Resume extraction, first-pass skill/section detection, readiness scoring and keyword-based job matching are implemented. A connected generative AI provider and production identity/security layer remain future milestones.
+**Status:** The portfolio implementation contains a React/Vite student workspace and a Spring Boot REST backend. Resume extraction, deterministic analysis, optional Gemini-assisted analysis with deterministic fallback, readiness scoring and keyword-based job matching are implemented. Production identity/security remains future work.
 
 ## 1. High-level architecture
 
@@ -16,7 +16,10 @@ Spring Boot REST API
           +--> Career profile module
           |       |
           |       +--> Apache Tika document text extraction
-          |       +--> Resume skill/section analysis
+          |       +--> Deterministic resume analysis
+          |       +--> Optional Gemini analysis service (backend API key)
+          |       |       +--> Google Gemini generateContent API
+          |       |       +--> Deterministic fallback if disabled/unavailable
           |       +--> Readiness scoring
           |       +--> Job recommendation engine
           |
@@ -26,7 +29,7 @@ Spring Boot REST API
 Spring Data JPA
           |
           v
-H2 in-memory development database
+H2 development database (in-memory locally; file-backed in Docker Compose)
 ```
 
 ## 2. Package organisation
@@ -55,9 +58,9 @@ frontend/
 5. The extracted text is stored with resume metadata in the career profile.
 6. A first-pass analyser identifies terms from a curated skill catalogue and detects common resume sections.
 7. The readiness service calculates a transparent 100-point score using skills, academics, projects, experience, resume completeness and certifications.
-8. The recommendation service compares detected skills in active job descriptions with student profile and resume evidence, then returns ranked roles and skill gaps.
+8. The optional AI endpoint sends a bounded excerpt of extracted resume text to Gemini when configured. It returns evidence-grounded skills, sections and suggestions; if disabled or unavailable, the deterministic analysis is returned.\n9. The recommendation service compares detected skills in active job descriptions with student profile and resume evidence, then returns ranked roles and skill gaps.
 
-The current analyser and matcher are deterministic. A generative AI provider can be introduced behind a dedicated service interface in a later milestone. Students must review extracted details; neither the score nor match percentage is a hiring decision.
+The baseline analyser and matcher are deterministic. Gemini optionally enhances resume analysis only; job matching remains deterministic and explainable. Students must review extracted details; neither the score nor match percentage is a hiring decision.
 
 ## 4. Request lifecycle
 
@@ -70,10 +73,10 @@ The current analyser and matcher are deterministic. A generative AI provider can
 ## 5. Current limitations and safety
 
 - No authentication, login, password storage or student ownership checks.
-- Resume text is stored in the H2 development database; avoid uploading real personal resumes.
+- Resume text is stored in the H2 development database. If Gemini is enabled, a bounded excerpt is also transmitted to Google for processing; use synthetic demo data only.
 - No OCR for scanned/image-only PDFs.
 - The skill catalogue and matching logic are first-pass heuristics, not semantic AI matching.
-- H2 is in-memory; persistent MySQL and Flyway migrations are not configured.
+- Local H2 is in-memory; Docker Compose uses file-backed H2. Persistent production MySQL/PostgreSQL and Flyway migrations are not configured.
 - Local CORS currently allows the Vite development origin only.
 - The application is a portfolio simulation, not a production recruitment service.
 
