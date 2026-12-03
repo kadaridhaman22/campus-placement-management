@@ -2,39 +2,46 @@
 
 ## Product direction
 
-**CareerFlow** is an enterprise-style campus placement management portfolio application. It demonstrates how a university placement cell can coordinate students, recruiters, job opportunities, applications, and placement outcomes.
+**CareerFlow** is an AI-assisted student career and placement guidance portfolio application. A student enters their academic details, skills, and career information, uploads a resume, and receives an understandable profile assessment plus relevant job and placement recommendations.
 
-CareerFlow is a portfolio simulation, not a production service for handling real student records.
+CareerFlow is a portfolio simulation. It is designed to demonstrate a polished, realistic product experience; it is not intended to operate a real university placement cell or process real student records.
 
 ## Primary objective
 
-Deliver a polished, secure, testable full-stack application with clear architecture and realistic workflows that can be demonstrated in a software engineering interview.
+Build a professional full-stack application that demonstrates practical AI-assisted resume analysis, student employability insights, and explainable job matching in a software engineering portfolio.
 
-## Initial user personas
+## Primary user journey
 
-- **Student:** maintains a placement profile, discovers eligible opportunities, applies, and tracks application progress.
-- **Recruiter:** manages company opportunities and reviews candidate applications.
-- **Placement administrator:** manages users, placement drives, eligibility policies, and reporting.
+1. A student creates or completes a profile with academic details, skills, projects, experience, and career preferences.
+2. The student uploads a resume.
+3. The system extracts relevant information from the resume and presents the extracted profile for review and correction.
+4. CareerFlow calculates a transparent profile/readiness score using clearly defined criteria.
+5. CareerFlow compares the student's profile with available sample job and placement opportunities.
+6. The student receives ranked recommendations with match scores, matched skills, missing skills, and practical improvement suggestions.
+
+## Product scope
+
+The application is student-centred. It does not require separate recruiter or placement-administrator portals for the initial portfolio version. Job opportunities can be supplied through a curated demonstration dataset or a simple admin-managed dataset later if needed.
 
 ## Product principles
 
-1. Build complete user journeys rather than isolated CRUD screens.
-2. Enforce authorization and validation on the server, not only in the UI.
-3. Keep API contracts documented and predictable.
-4. Use automated tests and CI to protect core workflows.
-5. Use synthetic seed data only; never commit credentials or real student personal data.
-6. Keep setup reproducible with clear local-development instructions.
+1. Make resume analysis and job matching the core product, not generic CRUD screens.
+2. Show why a score or recommendation was produced; avoid unexplained AI scores.
+3. Let students review and correct extracted resume information.
+4. Distinguish deterministic scoring/matching from generative AI suggestions.
+5. Validate and protect uploaded files; use synthetic demonstration data only.
+6. Keep APIs documented, tests automated, and local setup reproducible.
 
 ## Planned capability areas
 
-- Identity, authentication, and role-based access control
-- Student profiles and academic/skill information
-- Company and recruiter management
-- Job postings and eligibility criteria
-- Applications and status tracking
-- Interview scheduling and notifications
-- Placement analytics and administration dashboards
-- Responsive web frontend
+- Student profile and academic information
+- Resume upload, text extraction, and structured skill/experience parsing
+- Transparent employability/readiness scoring
+- Job and placement opportunity catalogue
+- Resume-to-job matching and ranked recommendations
+- Skill-gap analysis and actionable improvement suggestions
+- Student dashboard and recommendation history
+- Responsive frontend
 - Automated tests, CI, and deployment documentation
 
 ## Delivery approach
@@ -43,4 +50,4 @@ Work is developed on `feature/pro-platform-upgrade` and reviewed before merging 
 
 ## Open product decisions
 
-The institution context, student and recruiter profile fields, eligibility rules, and preferred visual direction will be confirmed with the project owner before those assumptions become product requirements.
+The exact scoring rubric, resume file formats, AI provider/approach, job dataset strategy, and preferred visual direction will be confirmed with the project owner before implementation.
