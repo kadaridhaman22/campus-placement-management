@@ -47,4 +47,14 @@ class ReadinessScoringServiceTest {
 
         assertEquals(100.0, service.calculate(profile).totalScore());
     }
+    @Test
+    void skillCountIsCaseInsensitive() {
+        CareerProfile profile = new CareerProfile(4L, "Java, java, SQL", "Backend", 7.0, 0, 0, 0);
+
+        ReadinessScoreResponse result = service.calculate(profile);
+
+        assertEquals(5.0, result.breakdown().skills());
+    }
+
 }
+
