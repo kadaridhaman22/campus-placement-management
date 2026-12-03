@@ -77,7 +77,7 @@ export GEMINI_API_KEY=your_key_here
 mvn spring-boot:run
 ```
 
-Optionally set `GEMINI_MODEL` (default: `gemini-2.5-flash`). With no key, the AI analysis endpoint returns the deterministic analyser result and explains that Gemini is not configured. If the provider fails, CareerFlow also falls back safely. When enabled, extracted resume text is sent to Google for analysis; use synthetic demonstration resumes only.
+Optionally set `GEMINI_MODEL` (default: `gemini-3.8-flash`). With no key, the AI analysis endpoint returns the deterministic analyser result and explains that Gemini is not configured. If the provider fails, CareerFlow also falls back safely. When enabled, extracted resume text is sent to Google for analysis; use synthetic demonstration resumes only.
 
 ### Docker Compose demo
 
